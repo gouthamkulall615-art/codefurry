@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   PiArrowRight,
@@ -12,9 +12,9 @@ import PulseLine from "../components/PulseLine";
 import ThemeToggle from "../components/ThemeToggle";
 
 /* ─────────────────────────────────────────────────────
-   Question definitions — 6 steps (§3.2)
+   Question definitions for both Forward and Reverse modes
    ───────────────────────────────────────────────────── */
-const STEPS = [
+const FORWARD_STEPS = [
   {
     id: "goal",
     type: "text",
@@ -65,6 +65,58 @@ const STEPS = [
   },
 ];
 
+const REVERSE_STEPS = [
+  {
+    id: "goal",
+    type: "text",
+    question: "What financial goal\nare you planning for?",
+    hint: 'Name your goal — e.g. "Dream House Down-payment", "Retirement Fund"',
+    placeholder: "e.g. Buy a new electric SUV",
+  },
+  {
+    id: "targetAmount",
+    type: "select-custom",
+    question: "How much money do you need\nto reach this goal?",
+    hint: "Pick a standard corpus or type your custom target amount.",
+    options: ["₹5,00,000", "₹10,00,000", "₹15,00,000", "₹25,00,000", "₹50,00,000", "₹1 Crore"],
+    placeholder: "or type custom (e.g. ₹15,00,000 or 15L)",
+  },
+  {
+    id: "horizon",
+    type: "select",
+    question: "In how many years do you\nneed this money?",
+    hint: "Your time horizon helps calculate the required monthly savings.",
+    options: ["1–3 years", "3–5 years", "5–10 years", "10+ years"],
+  },
+  {
+    id: "experience",
+    type: "select",
+    question: "Have you invested in mutual\nfunds before?",
+    hint: "There's no wrong answer — this helps us calibrate.",
+    options: ["Never", "Tried once or twice", "I invest regularly"],
+  },
+  {
+    id: "reaction",
+    type: "select",
+    question: "If your SIP dropped 20% in\n3 months, you would…",
+    hint: "Imagine this actually happening. Be honest.",
+    isGutCheck: true,
+    options: [
+      "Sell everything",
+      "Feel uneasy, but hold",
+      "Buy more at the dip",
+      "Not even check",
+    ],
+  },
+  {
+    id: "age",
+    type: "select",
+    question: "Which age bracket are you in?",
+    hint: "This helps estimate your investment runway.",
+    options: ["18–25", "26–35", "36–45", "46–55", "55+"],
+  },
+];
+
 const LOADING_MESSAGES = [
   "Running the maths…",
   "Thinking about your goal…",
@@ -72,21 +124,47 @@ const LOADING_MESSAGES = [
   "Almost there…",
 ];
 
+function parseAmount(text) {
+  if (!text) return 0;
+  const str = text.trim().toLowerCase();
+  const crMatch = str.match(/(\d+(?:\.\d+)?)\s*(?:cr|crore|crores)/);
+  const lakhMatch = str.match(/(\d+(?:\.\d+)?)\s*(?:l|lac|lakh|lakhs)/);
+  const kMatch = str.match(/(\d+(?:\.\d+)?)\s*(?:k|thousand)/);
+  const directNumMatch = text.match(/₹?\s*(\d{1,3}(?:,\d{3})+|\d{4,})/);
+
+  if (crMatch) return Math.round(parseFloat(crMatch[1]) * 10000000);
+  if (lakhMatch) return Math.round(parseFloat(lakhMatch[1]) * 100000);
+  if (kMatch) return Math.round(parseFloat(kMatch[1]) * 1000);
+  if (directNumMatch) return parseInt(directNumMatch[1].replace(/,/g, ""), 10);
+  const fallbackNum = Number(text.replace(/[^\d]/g, ""));
+  return isNaN(fallbackNum) ? 0 : fallbackNum;
+}
+
 /* ═══════════════════════════════════════════════════════
-   Questionnaire
+   Questionnaire Component
    ═══════════════════════════════════════════════════════ */
 export default function Questionnaire() {
   const navigate = useNavigate();
+  const [mode, setMode] = useState("forward"); // "forward" | "reverse"
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({});
   const [loading, setLoading] = useState(false);
   const [loadingMsg, setLoadingMsg] = useState(0);
 
-  const total = STEPS.length;
-  const current = STEPS[step];
+  const steps = useMemo(() => (mode === "forward" ? FORWARD_STEPS : REVERSE_STEPS), [mode]);
+  const total = steps.length;
+  const current = steps[step];
   const currentAnswer = answers[current.id] ?? "";
   const canAdvance =
-    current.type === "text" ? currentAnswer.trim().length > 0 : !!currentAnswer;
+    current.type === "text" || current.type === "select-custom"
+      ? currentAnswer.trim().length > 0
+      : !!currentAnswer;
+
+  const handleModeChange = useCallback((newMode) => {
+    if (newMode === mode) return;
+    setMode(newMode);
+    setStep(0);
+  }, [mode]);
 
   const handleSelect = useCallback(
     (value) => setAnswers((a) => ({ ...a, [current.id]: value })),
@@ -103,6 +181,85 @@ export default function Questionnaire() {
     if (step < total - 1) {
       setStep((s) => s + 1);
     } else {
+      let years = 5;
+      if (answers.horizon === "1–3 years") years = 3;
+      else if (answers.horizon === "3–5 years") years = 5;
+      else if (answers.horizon === "5–10 years") years = 10;
+      else if (answers.horizon === "10+ years") years = 15;
+
+      const reaction = answers.reaction || "";
+      let riskProfile = "moderate";
+      let bestRate = 0.12;
+      let downsideRate = 0.07;
+      let riskLanguage = "you'd feel uneasy but hold steady";
+
+      if (reaction === "Sell everything") {
+        riskProfile = "conservative";
+        bestRate = 0.09;
+        downsideRate = 0.06;
+        riskLanguage = "you'd feel uneasy and prefer safety";
+      } else if (reaction === "Buy more at the dip") {
+        riskProfile = "aggressive";
+        bestRate = 0.15;
+        downsideRate = 0.05;
+        riskLanguage = "you'd buy aggressively on market dips";
+      } else if (reaction === "Not even check") {
+        riskProfile = "moderate";
+        bestRate = 0.12;
+        downsideRate = 0.07;
+        riskLanguage = "you'd stay unbothered by short-term market noise";
+      }
+
+      const rawGoal = (answers.goal || "").trim();
+      let goalLabel = rawGoal;
+      if (goalLabel.length > 35) {
+        goalLabel = goalLabel.slice(0, 35) + "…";
+      }
+
+      let payload;
+
+      if (mode === "reverse") {
+        const parsedGoal = parseAmount(answers.targetAmount) || parseAmount(rawGoal) || 1500000;
+        payload = {
+          mode: "reverse",
+          years,
+          goalAmount: parsedGoal,
+          goalLabel: goalLabel || "Target Goal",
+          riskProfile,
+          riskLanguage,
+          bestRate,
+          downsideRate,
+          experience: answers.experience,
+          reaction: answers.reaction,
+          age: answers.age,
+        };
+      } else {
+        const rawMonthly = answers.monthly || "";
+        const monthlyAmount = Number(rawMonthly.replace(/[^\d]/g, "")) || 5000;
+        const parsedGoal = parseAmount(rawGoal) || Math.round(monthlyAmount * years * 12 * 1.5);
+
+        payload = {
+          mode: "forward",
+          monthlyAmount,
+          years,
+          goalAmount: parsedGoal,
+          goalLabel: goalLabel || "financial goal",
+          riskProfile,
+          riskLanguage,
+          bestRate,
+          downsideRate,
+          experience: answers.experience,
+          reaction: answers.reaction,
+          age: answers.age,
+        };
+      }
+
+      try {
+        localStorage.setItem("nivesh_sip_answers", JSON.stringify(payload));
+      } catch (e) {
+        console.error("Failed to persist answers to localStorage", e);
+      }
+
       setLoading(true);
       let msgIdx = 0;
       const interval = setInterval(() => {
@@ -111,10 +268,10 @@ export default function Questionnaire() {
       }, 1200);
       setTimeout(() => {
         clearInterval(interval);
-        navigate("/results");
+        navigate("/results", { state: payload });
       }, 3600);
     }
-  }, [canAdvance, step, total, navigate]);
+  }, [canAdvance, step, total, answers, mode, navigate]);
 
   const handleBack = useCallback(() => {
     if (step > 0) setStep((s) => s - 1);
@@ -140,9 +297,11 @@ export default function Questionnaire() {
   const gridCols =
     current.options?.length === 3
       ? "grid-cols-1 sm:grid-cols-3"
-      : current.options?.length === 5
-        ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-5"
-        : "grid-cols-2 md:grid-cols-4";
+      : current.options?.length === 6
+        ? "grid-cols-2 sm:grid-cols-3"
+        : current.options?.length === 5
+          ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-5"
+          : "grid-cols-2 md:grid-cols-4";
 
   return (
     <div className="flex min-h-dvh flex-col bg-paper-50 dark:bg-ink-900 transition-colors">
@@ -174,9 +333,39 @@ export default function Questionnaire() {
 
       {/* ── Main content ── */}
       <section className="flex flex-1 flex-col items-center justify-center px-6 pb-16">
+        {/* Mode Switch Pills */}
+        <div className="mb-6 flex items-center justify-center">
+          <div className="inline-flex rounded-full border border-slate-200 p-1 bg-paper-100 dark:border-ink-600 dark:bg-ink-800 shadow-sm">
+            <button
+              type="button"
+              onClick={() => handleModeChange("forward")}
+              className={cn(
+                "rounded-full px-4 py-1.5 text-xs font-semibold transition-all",
+                mode === "forward"
+                  ? "bg-marigold-500 text-ink-900 shadow-sm"
+                  : "text-slate-500 hover:text-ink-900 dark:text-paper-100/60 dark:hover:text-paper-50"
+              )}
+            >
+              Plan by monthly SIP
+            </button>
+            <button
+              type="button"
+              onClick={() => handleModeChange("reverse")}
+              className={cn(
+                "rounded-full px-4 py-1.5 text-xs font-semibold transition-all",
+                mode === "reverse"
+                  ? "bg-marigold-500 text-ink-900 shadow-sm"
+                  : "text-slate-500 hover:text-ink-900 dark:text-paper-100/60 dark:hover:text-paper-50"
+              )}
+            >
+              Plan by goal amount
+            </button>
+          </div>
+        </div>
+
         {/* Progress dots */}
-        <div className="mb-10 flex items-center gap-2">
-          {STEPS.map((_, i) => (
+        <div className="mb-8 flex items-center gap-2">
+          {steps.map((_, i) => (
             <span
               key={i}
               className={cn(
@@ -191,7 +380,7 @@ export default function Questionnaire() {
         </div>
 
         {/* Question — animated */}
-        <div key={step} className="animate-slide-in w-full max-w-xl text-center">
+        <div key={`${mode}-${step}`} className="animate-slide-in w-full max-w-xl text-center">
           {current.isGutCheck && (
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-kumkum-500/10">
               <PiTrendDown className="text-2xl text-kumkum-500" />
@@ -220,7 +409,47 @@ export default function Questionnaire() {
             </div>
           )}
 
-          {/* Selectable option cards */}
+          {/* Select-Custom input (used in Reverse mode for Target Amount) */}
+          {current.type === "select-custom" && (
+            <div className="mx-auto mt-8 max-w-lg">
+              <div className={cn("grid gap-3", gridCols)}>
+                {current.options.map((opt) => {
+                  const isSelected = currentAnswer === opt;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => handleSelect(opt)}
+                      className={cn(
+                        "relative flex items-center justify-center gap-2 rounded-2xl px-4 py-3.5 font-body text-sm font-medium transition-all duration-150",
+                        isSelected
+                          ? "border-2 border-marigold-500 bg-marigold-500/5 text-ink-900 dark:text-paper-50"
+                          : "border border-slate-200 bg-paper-50 text-ink-900 hover:bg-paper-100 dark:border-ink-600 dark:bg-ink-700 dark:text-paper-50 dark:hover:bg-ink-600"
+                      )}
+                    >
+                      {opt}
+                      {isSelected && (
+                        <PiCheckCircle className="absolute right-2.5 top-2.5 text-base text-marigold-500" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-6">
+                <input
+                  id={`q-${current.id}-custom`}
+                  type="text"
+                  value={currentAnswer}
+                  onChange={handleTextChange}
+                  placeholder={current.placeholder}
+                  className="w-full border-b-2 border-slate-200 bg-transparent pb-2 text-center font-body text-base text-ink-900 placeholder:text-slate-500/50 transition-colors focus:border-marigold-500 focus:outline-none dark:border-ink-600 dark:text-paper-50 dark:placeholder:text-paper-100/30"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Standard Selectable option cards */}
           {current.type === "select" && (
             <div className={cn("mx-auto mt-10 grid max-w-lg gap-3", gridCols)}>
               {current.options.map((opt) => {
