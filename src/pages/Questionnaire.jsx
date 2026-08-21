@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   PiArrowRight,
@@ -18,35 +18,35 @@ const STEPS = [
   {
     id: "goal",
     type: "text",
-    question: "What's the one financial goal\nthis SIP is for?",
+    question: "What's the one financial goal this SIP is for?",
     hint: 'Be specific — "buy a house" works better than "savings."',
     placeholder: "e.g. Build a ₹25L house down-payment",
   },
   {
     id: "monthly",
     type: "select",
-    question: "How much can you set aside\nevery month?",
+    question: "How much can you set aside every month?",
     hint: "Pick the amount closest to what feels comfortable.",
     options: ["₹500", "₹1,000", "₹2,500", "₹5,000", "₹10,000+"],
   },
   {
     id: "horizon",
     type: "select",
-    question: "How long can you leave this\nmoney untouched?",
+    question: "How long can you leave this money untouched?",
     hint: "The longer you stay, the more compounding works for you.",
     options: ["1–3 years", "3–5 years", "5–10 years", "10+ years"],
   },
   {
     id: "experience",
     type: "select",
-    question: "Have you invested in mutual\nfunds before?",
+    question: "Have you invested in mutual funds before?",
     hint: "There's no wrong answer — this helps us calibrate.",
     options: ["Never", "Tried once or twice", "I invest regularly"],
   },
   {
     id: "reaction",
     type: "select",
-    question: "If your SIP dropped 20% in\n3 months, you would…",
+    question: "If your SIP dropped 20% in 3 months, you would…",
     hint: "Imagine this actually happening. Be honest.",
     isGutCheck: true,
     options: [
@@ -120,6 +120,17 @@ export default function Questionnaire() {
     if (step > 0) setStep((s) => s - 1);
   }, [step]);
 
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Enter" && canAdvance) {
+        e.preventDefault();
+        handleNext();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [canAdvance, handleNext]);
+
   /* ── Loading State (§3.3) ── */
   if (loading) {
     return (
@@ -141,11 +152,11 @@ export default function Questionnaire() {
     current.options?.length === 3
       ? "grid-cols-1 sm:grid-cols-3"
       : current.options?.length === 5
-        ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-5"
-        : "grid-cols-2 md:grid-cols-4";
+        ? "grid-cols-1 sm:grid-cols-3 md:grid-cols-5"
+        : "grid-cols-1 sm:grid-cols-2 md:grid-cols-4";
 
   return (
-    <div className="flex min-h-dvh flex-col bg-paper-50 dark:bg-ink-900 transition-colors">
+    <div className="flex min-h-dvh flex-col overflow-x-hidden bg-paper-50 dark:bg-ink-900 transition-colors">
       {/* ── Top bar ── */}
       <header className="flex items-center justify-between px-6 py-5 sm:px-10">
         {step > 0 ? (
@@ -198,7 +209,7 @@ export default function Questionnaire() {
             </div>
           )}
 
-          <h1 className="font-display text-2xl font-semibold leading-snug text-ink-900 sm:text-3xl whitespace-pre-line dark:text-paper-50">
+          <h1 className="font-display text-2xl font-semibold leading-snug text-ink-900 sm:text-3xl whitespace-pre-line text-balance dark:text-paper-50 px-2 sm:px-0">
             {current.question}
           </h1>
           <p className="mt-3 font-body text-sm text-slate-500 dark:text-paper-100/50">
@@ -215,7 +226,7 @@ export default function Questionnaire() {
                 onChange={handleTextChange}
                 placeholder={current.placeholder}
                 autoFocus
-                className="w-full border-b-2 border-slate-200 bg-transparent pb-3 text-center font-body text-lg text-ink-900 placeholder:text-slate-500/50 transition-colors focus:border-marigold-500 focus:outline-none dark:border-ink-600 dark:text-paper-50 dark:placeholder:text-paper-100/30"
+                className="w-full border-b-2 border-slate-200 bg-transparent pb-3 px-2 text-center font-body text-lg text-ink-900 placeholder:text-slate-500/50 transition-colors focus:border-marigold-500 focus:outline-none dark:border-ink-600 dark:text-paper-50 dark:placeholder:text-paper-100/30"
               />
             </div>
           )}

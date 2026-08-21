@@ -79,7 +79,7 @@ function FeatureCard({ feature, index, inView }) {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       className={cn(
-        "group relative rounded-3xl border border-slate-200/80 dark:border-white/10 bg-paper-50 dark:bg-ink-900 p-7 sm:p-8 shadow-card dark:shadow-card-dark transition-all duration-300 hover:-translate-y-1.5 hover:shadow-float dark:hover:shadow-float-dark hover:border-marigold-500/40 overflow-hidden flex flex-col justify-between",
+        "group relative rounded-3xl border border-slate-200/80 dark:border-white/10 bg-paper-50 dark:bg-ink-900 p-5 sm:p-8 shadow-card dark:shadow-card-dark transition-all duration-300 hover:-translate-y-1.5 hover:shadow-float dark:hover:shadow-float-dark hover:border-marigold-500/40 overflow-hidden flex flex-col justify-between",
         inView ? "animate-slide-up" : "opacity-0"
       )}
       style={{ animationDelay: `${index * 100}ms` }}

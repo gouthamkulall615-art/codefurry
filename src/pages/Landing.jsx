@@ -24,7 +24,7 @@ import Footer from "../components/landing/Footer";
  */
 export default function Landing() {
   return (
-    <div className="min-h-dvh bg-paper-50 dark:bg-ink-950 text-ink-900 dark:text-paper-50 transition-colors duration-300 relative selection:bg-marigold-500/30 selection:text-marigold-600">
+    <div className="min-h-dvh overflow-x-hidden bg-paper-50 dark:bg-ink-950 text-ink-900 dark:text-paper-50 transition-colors duration-300 relative selection:bg-marigold-500/30 selection:text-marigold-600">
       {/* Ambient cursor glow layer (desktop only, respects reduced motion) */}
       <CursorGlow />
 

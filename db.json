@@ -1,0 +1,10 @@
+{
+  "subscribers": [
+    {
+      "email": "eshwarhs170@gmail.com",
+      "subscribedAt": "2026-08-21T15:59:29.698Z",
+      "id": "6ftao5zncto"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

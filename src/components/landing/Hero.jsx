@@ -55,7 +55,7 @@ export default function Hero() {
             </div>
 
             {/* Main Heading */}
-            <h1 className="mt-5 font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink-900 dark:text-paper-50 leading-[1.12]">
+            <h1 className="mt-5 font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink-900 dark:text-paper-50 leading-[1.12] text-balance">
               Know if you can actually{" "}
               <span className="relative inline-block text-marigold-500 dark:text-marigold-400">
                 handle the ride.
