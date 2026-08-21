@@ -18,7 +18,7 @@ export default function ProtectedRoute({ children }) {
         <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-ink-900 dark:bg-ink-800 text-marigold-500 shadow-lg animate-pulse">
           <PiPulse className="text-3xl" />
         </div>
-        <p className="mt-4 font-body text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+        <p className="mt-4 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Verifying Nivesh Session...
         </p>
       </div>

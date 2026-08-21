@@ -85,7 +85,7 @@ export default function Login() {
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink-900 dark:bg-ink-800 border border-slate-200/20 dark:border-white/10 text-marigold-500 shadow-sm transition-transform group-hover:scale-105">
             <PiPulse className="text-xl" />
           </div>
-          <span className="font-display text-xl font-bold tracking-tight text-ink-900 dark:text-paper-50">
+          <span className="text-xl font-semibold tracking-tight text-ink-900 dark:text-paper-50">
             Nivesh
           </span>
         </Link>
@@ -111,10 +111,10 @@ export default function Login() {
                 )}
               </div>
 
-              <h1 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink-900 dark:text-paper-50">
+              <h1 className="mt-4 text-xl sm:text-2xl font-semibold tracking-tight text-ink-900 dark:text-paper-50">
                 Welcome, {user.displayName}
               </h1>
-              <p className="mt-1 font-body text-xs font-mono text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {user.email}
               </p>
 
@@ -128,7 +128,7 @@ export default function Login() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Firebase UID:</span>
-                  <span className="font-mono text-slate-700 dark:text-slate-300 truncate max-w-[180px]">
+                  <span className="text-slate-700 dark:text-slate-300 truncate max-w-[180px] tabular-nums font-normal">
                     {user.uid}
                   </span>
                 </div>
@@ -137,7 +137,7 @@ export default function Login() {
               <div className="mt-8 space-y-3">
                 <Link
                   to="/questionnaire"
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-marigold-500 py-3.5 font-body text-sm font-bold text-ink-950 shadow-md transition-all hover:bg-marigold-600 hover:shadow-lg active:scale-98"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-marigold-500 py-3.5 text-sm font-semibold text-ink-950 shadow-md transition-all hover:bg-marigold-600 hover:shadow-lg active:scale-98"
                 >
                   <span>Continue to SIP Planner</span>
                   <PiArrowRight className="text-base" />
@@ -146,7 +146,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex w-full items-center justify-center gap-2 rounded-full border border-slate-200/80 dark:border-white/10 bg-transparent py-3 font-body text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-paper-100 dark:hover:bg-ink-800 transition-colors"
+                  className="flex w-full items-center justify-center gap-2 rounded-full border border-slate-200/80 dark:border-white/10 bg-transparent py-3 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-paper-100 dark:hover:bg-ink-800 transition-colors"
                 >
                   <PiSignOut className="text-base" />
                   <span>Sign out</span>
@@ -157,10 +157,10 @@ export default function Login() {
             /* ── Sign-in Form State ── */
             <>
               <div className="text-center">
-                <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-ink-900 dark:text-paper-50">
+                <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink-900 dark:text-paper-50">
                   Welcome to Nivesh
                 </h1>
-                <p className="mt-2 font-body text-sm text-slate-500 dark:text-slate-400">
+                <p className="mt-2 text-sm font-normal text-slate-500 dark:text-slate-400">
                   Sign in with Google to save your SIP assessments and unlock customized portfolio insights.
                 </p>
               </div>
@@ -182,7 +182,7 @@ export default function Login() {
                   type="button"
                   onClick={handleGoogleSignIn}
                   disabled={isSigningIn}
-                  className="relative flex w-full items-center justify-center gap-3 rounded-full border border-slate-200/80 dark:border-white/15 bg-white dark:bg-ink-800 px-6 py-3.5 font-body text-sm font-semibold text-ink-900 dark:text-paper-50 shadow-sm transition-all duration-200 hover:bg-slate-50 dark:hover:bg-ink-750 hover:shadow-md hover:border-slate-300 dark:hover:border-white/25 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                  className="relative flex w-full items-center justify-center gap-3 rounded-full border border-slate-200/80 dark:border-white/15 bg-white dark:bg-ink-800 px-6 py-3.5 text-sm font-medium text-ink-900 dark:text-paper-50 shadow-sm transition-all duration-200 hover:bg-slate-50 dark:hover:bg-ink-750 hover:shadow-md hover:border-slate-300 dark:hover:border-white/25 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {isSigningIn ? (
                     <>
@@ -201,7 +201,7 @@ export default function Login() {
               {/* Divider */}
               <div className="my-6 flex items-center">
                 <div className="flex-1 border-t border-slate-200/80 dark:border-white/10" />
-                <span className="px-4 font-body text-xs uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                <span className="px-4 text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
                   or with email
                 </span>
                 <div className="flex-1 border-t border-slate-200/80 dark:border-white/10" />
@@ -218,7 +218,7 @@ export default function Login() {
                 <div>
                   <label
                     htmlFor="login-email"
-                    className="mb-1.5 block font-body text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400"
+                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400"
                   >
                     Email address
                   </label>
@@ -226,14 +226,14 @@ export default function Login() {
                     id="login-email"
                     type="email"
                     placeholder="name@example.com"
-                    className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-paper-100/50 dark:bg-ink-800/50 px-4 py-3 font-body text-sm text-ink-900 placeholder:text-slate-400 transition-colors focus:border-marigold-500 focus:outline-none dark:text-paper-50"
+                    className="w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-paper-100/50 dark:bg-ink-800/50 px-4 py-3 text-sm font-normal text-ink-900 placeholder:text-slate-400 transition-colors focus:border-marigold-500 focus:outline-none dark:text-paper-50"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={isSigningIn}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-ink-900 dark:bg-paper-50 py-3 font-body text-sm font-semibold text-paper-50 dark:text-ink-900 transition-all hover:bg-ink-800 dark:hover:bg-white active:scale-98 disabled:opacity-60 cursor-pointer"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-ink-900 dark:bg-paper-50 py-3 text-sm font-semibold text-paper-50 dark:text-ink-900 transition-all hover:bg-ink-800 dark:hover:bg-white active:scale-98 disabled:opacity-60 cursor-pointer"
                 >
                   <span>Sign in with Email</span>
                   <PiArrowRight className="text-sm" />
@@ -241,7 +241,7 @@ export default function Login() {
               </form>
 
               {/* Privacy Footer */}
-              <p className="mt-8 text-center font-body text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="mt-8 text-center text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-normal">
                 By signing in, you agree to Nivesh&apos;s educational terms.
                 <br />
                 Your data is 100% private and never sold.

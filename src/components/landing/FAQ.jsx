@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PiCaretDown, PiQuestion } from "react-icons/pi";
+import { PiCaretDown } from "react-icons/pi";
 import { useInView } from "../../lib/useInView";
 import { cn } from "../../lib/utils";
 
@@ -30,13 +30,13 @@ export default function FAQ() {
     <section id="faq" ref={ref} className="py-20 sm:py-28 relative">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-paper-100 dark:bg-ink-900 border border-slate-200 dark:border-white/10 px-3.5 py-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-paper-100 dark:bg-ink-900 border border-slate-200 dark:border-white/10 px-3.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-300">
             <span>Got Questions?</span>
           </div>
-          <h2 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-ink-900 dark:text-paper-50">
+          <h2 className="mt-4 text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-[-0.02em] text-ink-900 dark:text-paper-50 leading-[1.18]">
             Frequently asked questions
           </h2>
-          <p className="mt-4 font-body text-base sm:text-lg text-slate-600 dark:text-slate-300">
+          <p className="mt-3.5 text-base sm:text-lg font-normal leading-relaxed text-slate-600 dark:text-slate-300">
             Everything you need to know about Nivesh and the methodology behind our reality checks.
           </p>
         </div>
@@ -57,7 +57,7 @@ export default function FAQ() {
                 <button
                   type="button"
                   onClick={() => setOpenIdx(isOpen ? -1 : idx)}
-                  className="flex w-full items-center justify-between p-5 sm:p-6 text-left font-display text-base sm:text-lg font-bold text-ink-900 dark:text-paper-50 transition-colors hover:text-marigold-600 dark:hover:text-marigold-400 focus:outline-none"
+                  className="flex w-full items-center justify-between p-5 sm:p-6 text-left text-base sm:text-lg font-semibold text-ink-900 dark:text-paper-50 transition-colors hover:text-marigold-600 dark:hover:text-marigold-400 focus:outline-none"
                   aria-expanded={isOpen}
                 >
                   <span className="pr-4">{faq.q}</span>
@@ -72,7 +72,7 @@ export default function FAQ() {
                 </button>
 
                 {isOpen && (
-                  <div className="px-5 sm:px-6 pb-6 pt-1 font-body text-sm leading-relaxed text-slate-600 dark:text-slate-300 border-t border-slate-200/40 dark:border-white/5 animate-fade-in">
+                  <div className="px-5 sm:px-6 pb-6 pt-1 text-sm font-normal leading-relaxed text-slate-600 dark:text-slate-300 border-t border-slate-200/40 dark:border-white/5 animate-fade-in">
                     {faq.a}
                   </div>
                 )}

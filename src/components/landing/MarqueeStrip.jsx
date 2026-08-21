@@ -38,7 +38,7 @@ export default function MarqueeStrip() {
           <div className="flex items-center shrink-0">
             {MARQUEE_ITEMS.map((item, idx) => (
               <div key={`m1-${idx}`} className="flex items-center">
-                <span className="font-mono text-xs sm:text-sm font-semibold tracking-wider text-ink-900/80 dark:text-paper-50/80 px-4 sm:px-6">
+                <span className="text-xs sm:text-sm font-medium tracking-wide text-ink-900/80 dark:text-paper-50/80 px-4 sm:px-6">
                   {item}
                 </span>
                 <PiDiamondsFourFill className="text-marigold-500 text-xs shrink-0" />
@@ -50,7 +50,7 @@ export default function MarqueeStrip() {
           <div className="flex items-center shrink-0" aria-hidden="true">
             {MARQUEE_ITEMS.map((item, idx) => (
               <div key={`m2-${idx}`} className="flex items-center">
-                <span className="font-mono text-xs sm:text-sm font-semibold tracking-wider text-ink-900/80 dark:text-paper-50/80 px-4 sm:px-6">
+                <span className="text-xs sm:text-sm font-medium tracking-wide text-ink-900/80 dark:text-paper-50/80 px-4 sm:px-6">
                   {item}
                 </span>
                 <PiDiamondsFourFill className="text-marigold-500 text-xs shrink-0" />
@@ -62,7 +62,7 @@ export default function MarqueeStrip() {
 
       {/* ── Trust & Credibility Strip ── */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-        <p className="text-center font-body text-xs sm:text-sm font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+        <p className="text-center text-xs sm:text-sm font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Built around disciplined investing, goal alignment and risk awareness
         </p>
 
@@ -72,10 +72,10 @@ export default function MarqueeStrip() {
               key={pillar.label}
               className="rounded-2xl border border-slate-200/60 dark:border-white/10 bg-paper-100/40 dark:bg-ink-900/40 p-4 sm:p-5 text-center transition-all duration-200 hover:border-marigold-500/30 hover:bg-paper-100 dark:hover:bg-ink-850"
             >
-              <p className="font-display text-base font-bold text-ink-900 dark:text-paper-50">
+              <p className="text-sm sm:text-base font-semibold text-ink-900 dark:text-paper-50">
                 {pillar.label}
               </p>
-              <p className="mt-1 font-body text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs font-normal text-slate-500 dark:text-slate-400">
                 {pillar.desc}
               </p>
             </div>

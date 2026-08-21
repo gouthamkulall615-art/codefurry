@@ -59,10 +59,10 @@ export default function Footer() {
         {/* Top Newsletter Section */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-16 border-b border-slate-200/80 dark:border-white/10">
           <div className="max-w-md">
-            <h3 className="font-display text-xl font-bold text-ink-900 dark:text-paper-50">
+            <h3 className="text-xl font-bold text-ink-900 dark:text-paper-50">
               Smarter investing, delivered.
             </h3>
-            <p className="mt-2 font-body text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
               Join 10,000+ investors getting weekly insights on risk management and SIP strategies. Zero spam.
             </p>
           </div>
@@ -75,13 +75,13 @@ export default function Footer() {
                 placeholder="Your email address" 
                 disabled={status === "loading" || status === "success"}
                 required
-                className="w-full rounded-full border border-slate-200 dark:border-white/10 bg-paper-50 dark:bg-ink-900 px-4 py-3 font-body text-sm text-ink-900 dark:text-paper-50 placeholder:text-slate-400 focus:border-marigold-500 focus:outline-none transition-colors disabled:opacity-50"
+                className="w-full rounded-full border border-slate-200 dark:border-white/10 bg-paper-50 dark:bg-ink-900 px-4 py-3 text-sm text-ink-900 dark:text-paper-50 placeholder:text-slate-400 focus:border-marigold-500 focus:outline-none transition-colors disabled:opacity-50"
               />
             </div>
             <button 
               type="submit"
               disabled={status === "loading" || status === "success"}
-              className="w-full sm:w-auto shrink-0 rounded-full bg-ink-900 dark:bg-paper-50 px-5 py-3 font-body text-sm font-semibold text-paper-50 dark:text-ink-900 transition-all hover:scale-105 flex items-center justify-center gap-2 disabled:opacity-80 disabled:hover:scale-100"
+              className="w-full sm:w-auto shrink-0 rounded-full bg-ink-900 dark:bg-paper-50 px-5 py-3 text-sm font-semibold text-paper-50 dark:text-ink-900 transition-all hover:scale-105 flex items-center justify-center gap-2 disabled:opacity-80 disabled:hover:scale-100"
             >
               {status === "loading" ? (
                 <><PiSpinnerGap className="animate-spin text-lg" /> Subscribing...</>
@@ -105,21 +105,21 @@ export default function Footer() {
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink-900 dark:bg-ink-800 border border-slate-200/20 dark:border-white/10 text-marigold-500 shadow-sm transition-transform group-hover:rotate-12">
                 <PiPulse className="text-xl" />
               </div>
-              <span className="font-display text-2xl font-bold tracking-tight text-ink-900 dark:text-paper-50">
+              <span className="text-2xl font-bold tracking-tight text-ink-900 dark:text-paper-50">
                 Nivesh
               </span>
             </Link>
-            <p className="mt-4 max-w-sm font-body text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               Clarity for your investment journey. Helping Indian investors understand risk, maintain discipline, and achieve real-world goals with confidence.
             </p>
           </div>
 
           {/* Product Links */}
           <div className="col-span-1 md:col-span-3">
-            <p className="font-display text-xs font-bold uppercase tracking-wider text-ink-900 dark:text-paper-50">
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-900 dark:text-paper-50">
               Product
             </p>
-            <ul className="mt-4 space-y-3 font-body text-sm">
+            <ul className="mt-4 space-y-3 text-sm">
               <li>
                 <a href="/#features" className="text-slate-600 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors">
                   Features
@@ -145,10 +145,10 @@ export default function Footer() {
 
           {/* Resources Links */}
           <div className="col-span-1 md:col-span-3">
-            <p className="font-display text-xs font-bold uppercase tracking-wider text-ink-900 dark:text-paper-50">
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-900 dark:text-paper-50">
               Resources
             </p>
-            <ul className="mt-4 space-y-3 font-body text-sm">
+            <ul className="mt-4 space-y-3 text-sm">
               <li><Link to="/help" className="text-slate-600 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors">Help Center</Link></li>
               <li><a href="#" className="text-slate-600 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors">Investment Blog</a></li>
               <li><a href="#" className="text-slate-600 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors">API Documentation</a></li>
@@ -158,10 +158,10 @@ export default function Footer() {
 
           {/* Legal Links */}
           <div className="col-span-1 md:col-span-2">
-            <p className="font-display text-xs font-bold uppercase tracking-wider text-ink-900 dark:text-paper-50">
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-900 dark:text-paper-50">
               Legal
             </p>
-            <ul className="mt-4 space-y-3 font-body text-sm">
+            <ul className="mt-4 space-y-3 text-sm">
               <li><Link to="/privacy" className="text-slate-600 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors">Privacy Policy</Link></li>
               <li><Link to="/terms" className="text-slate-600 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors">Terms of Service</Link></li>
               <li><Link to="/cookies" className="text-slate-600 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors">Cookie Policy</Link></li>
