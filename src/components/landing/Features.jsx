@@ -1,0 +1,158 @@
+import { useState, useRef } from "react";
+import {
+  PiTarget,
+  PiShieldWarning,
+  PiHeartbeat,
+  PiSparkle,
+  PiChartLine,
+  PiCheckSquareOffset,
+} from "react-icons/pi";
+import { useInView } from "../../lib/useInView";
+import { cn } from "../../lib/utils";
+
+const FEATURES = [
+  {
+    icon: PiTarget,
+    title: "Goal Alignment",
+    description:
+      "Understand whether your investment strategy and monthly SIP actually match your target timeframe and required corpus.",
+    tag: "Target Fit",
+  },
+  {
+    icon: PiShieldWarning,
+    title: "Risk Reality",
+    description:
+      "Discover how you'd react when a 20% drawdown strikes, ensuring your portfolio asset mix won't panic you out of compounding.",
+    tag: "Drawdown Proof",
+  },
+  {
+    icon: PiHeartbeat,
+    title: "SIP Health",
+    description:
+      "Measure consistency and affordability so your monthly commitment is sustainable without disrupting everyday life.",
+    tag: "Sustainability",
+  },
+  {
+    icon: PiSparkle,
+    title: "Personalized Insights",
+    description:
+      "Get tailored, bias-free AI assessments that explain the exact trade-offs of increasing SIP vs. extending your investment runway.",
+    tag: "Smart Engine",
+  },
+  {
+    icon: PiChartLine,
+    title: "Scenario Analysis",
+    description:
+      "Stress-test against both historical bull runs and prolonged bear markets to see the realistic band of your final wealth.",
+    tag: "Monte Carlo",
+  },
+  {
+    icon: PiCheckSquareOffset,
+    title: "Clear Decisions",
+    description:
+      "Turn confusing financial jargon and abstract percentages into actionable, plain-English steps you can execute today.",
+    tag: "Zero Jargon",
+  },
+];
+
+function FeatureCard({ feature, index, inView }) {
+  const cardRef = useRef(null);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [isHovered, setIsHovered] = useState(false);
+
+  const handleMouseMove = (e) => {
+    const card = cardRef.current;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    setMousePos({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    });
+  };
+
+  const Icon = feature.icon;
+
+  return (
+    <div
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className={cn(
+        "group relative rounded-3xl border border-slate-200/80 dark:border-white/10 bg-paper-50 dark:bg-ink-900 p-7 sm:p-8 shadow-card dark:shadow-card-dark transition-all duration-300 hover:-translate-y-1.5 hover:shadow-float dark:hover:shadow-float-dark hover:border-marigold-500/40 overflow-hidden flex flex-col justify-between",
+        inView ? "animate-slide-up" : "opacity-0"
+      )}
+      style={{ animationDelay: `${index * 100}ms` }}
+    >
+      {/* Interactive cursor highlight inside card */}
+      {isHovered && (
+        <div
+          className="pointer-events-none absolute -inset-px opacity-100 transition-opacity duration-300 -z-0"
+          style={{
+            background: `radial-gradient(300px circle at ${mousePos.x}px ${mousePos.y}px, rgba(232, 163, 61, 0.09), transparent 60%)`,
+          }}
+          aria-hidden="true"
+        />
+      )}
+
+      <div>
+        <div className="flex items-center justify-between">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-paper-100 dark:bg-ink-800 text-marigold-500 border border-slate-200/60 dark:border-white/10 shadow-sm transition-transform duration-200 group-hover:scale-110">
+            <Icon className="text-2xl" />
+          </div>
+          <span className="rounded-full bg-slate-200/50 dark:bg-ink-800/80 px-3 py-1 font-body text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+            {feature.tag}
+          </span>
+        </div>
+
+        <h3 className="mt-6 font-display text-xl font-bold tracking-tight text-ink-900 dark:text-paper-50">
+          {feature.title}
+        </h3>
+        <p className="mt-3 font-body text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          {feature.description}
+        </p>
+      </div>
+
+      <div className="mt-6 flex items-center gap-1 text-xs font-semibold text-marigold-600 dark:text-marigold-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+        <span>Explore feature</span>
+        <span>→</span>
+      </div>
+    </div>
+  );
+}
+
+export default function Features() {
+  const [ref, inView] = useInView();
+
+  return (
+    <section id="features" ref={ref} className="py-20 sm:py-28 relative">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div className="mx-auto max-w-2xl text-center">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-paper-100 dark:bg-ink-900 border border-slate-200 dark:border-white/10 px-3.5 py-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <span>Intelligent SIP Assessment</span>
+          </div>
+          <h2 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-ink-900 dark:text-paper-50">
+            More than a SIP calculator.
+          </h2>
+          <p className="mt-4 font-body text-base sm:text-lg text-slate-600 dark:text-slate-300">
+            Traditional calculators only show you compounding graphs in ideal worlds.
+            Nivesh prepares you for how markets actually behave.
+          </p>
+        </div>
+
+        {/* 6 Feature Cards Grid */}
+        <div className="mt-14 sm:mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          {FEATURES.map((feature, idx) => (
+            <FeatureCard
+              key={feature.title}
+              feature={feature}
+              index={idx}
+              inView={inView}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
