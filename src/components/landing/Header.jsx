@@ -6,7 +6,9 @@ import {
   PiArrowRight,
   PiList,
   PiX,
+  PiUserCircle,
 } from "react-icons/pi";
+import { useAuth } from "../../lib/AuthContext";
 import ThemeToggle from "../ThemeToggle";
 import { cn } from "../../lib/utils";
 
@@ -20,6 +22,7 @@ const NAV_LINKS = [
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, isAuthenticated } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -113,6 +116,33 @@ export default function Header() {
             <span>EN</span>
           </div>
 
+          {/* User Profile or Sign-in Link */}
+          {isAuthenticated && user ? (
+            <Link
+              to="/login"
+              className="flex items-center gap-2 rounded-full border border-slate-200/80 dark:border-white/10 bg-paper-100/50 dark:bg-ink-900/50 px-3 py-1.5 text-xs font-semibold text-ink-900 dark:text-paper-50 hover:border-marigold-500/40 transition-colors"
+            >
+              {user.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={user.displayName}
+                  className="h-5 w-5 rounded-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <PiUserCircle className="text-base text-marigold-500" />
+              )}
+              <span className="truncate max-w-[90px]">{user.displayName}</span>
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              className="rounded-full px-3.5 py-1.5 font-body text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-ink-900 dark:hover:text-paper-50 transition-colors"
+            >
+              Sign In
+            </Link>
+          )}
+
           {/* Start your check-in CTA */}
           <Link
             to="/questionnaire"
@@ -152,7 +182,18 @@ export default function Header() {
                 <PiArrowRight className="text-slate-400 text-sm" />
               </a>
             ))}
+
+            <Link
+              to="/login"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between rounded-xl px-4 py-3 font-body text-base font-medium text-ink-900 dark:text-paper-50 hover:bg-paper-100 dark:hover:bg-ink-800/60 transition-colors"
+            >
+              <span>{isAuthenticated ? `Account (${user?.displayName})` : "Sign In"}</span>
+              <PiArrowRight className="text-slate-400 text-sm" />
+            </Link>
+
             <div className="my-2 h-px bg-slate-200/60 dark:bg-white/10" />
+
             <Link
               to="/questionnaire"
               onClick={() => setMobileMenuOpen(false)}
