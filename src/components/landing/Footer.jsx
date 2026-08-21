@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { PiPulse, PiHeartFill } from "react-icons/pi";
+import { PiPulse } from "react-icons/pi";
 
 export default function Footer() {
   const handleNavClick = (e, href) => {
@@ -22,11 +22,11 @@ export default function Footer() {
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink-900 dark:bg-ink-800 border border-slate-200/20 dark:border-white/10 text-marigold-500 shadow-sm">
                 <PiPulse className="text-xl" />
               </div>
-              <span className="font-display text-2xl font-bold tracking-tight text-ink-900 dark:text-paper-50">
+              <span className="text-xl sm:text-2xl font-semibold tracking-tight text-ink-900 dark:text-paper-50">
                 Nivesh
               </span>
             </Link>
-            <p className="mt-4 max-w-sm font-body text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            <p className="mt-4 max-w-sm text-sm font-normal leading-relaxed text-slate-600 dark:text-slate-400">
               Clarity for your investment journey. Helping investors understand risk, maintain discipline, and achieve real-world goals.
             </p>
             <div className="mt-6 flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -37,10 +37,10 @@ export default function Footer() {
 
           {/* Quick Links (3 cols) */}
           <div className="md:col-span-3">
-            <p className="font-display text-xs font-bold uppercase tracking-wider text-ink-900 dark:text-paper-50">
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-900 dark:text-paper-50">
               Navigation
             </p>
-            <ul className="mt-4 space-y-2.5 font-body text-sm">
+            <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <a
                   href="#features"
@@ -82,10 +82,10 @@ export default function Footer() {
 
           {/* Product & Legal (4 cols) */}
           <div className="md:col-span-4">
-            <p className="font-display text-xs font-bold uppercase tracking-wider text-ink-900 dark:text-paper-50">
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-900 dark:text-paper-50">
               Tools & Legal
             </p>
-            <ul className="mt-4 space-y-2.5 font-body text-sm">
+            <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <Link
                   to="/questionnaire"
@@ -122,7 +122,7 @@ export default function Footer() {
             <span className="font-semibold text-slate-700 dark:text-slate-300">Disclaimer:</span>{" "}
             Nivesh provides educational insights and scenario stress-testing. It does not constitute SEBI-registered financial, investment, or tax advice. Mutual fund investments are subject to market risks; read all scheme related documents carefully.
           </p>
-          <p className="shrink-0 font-mono">
+          <p className="shrink-0 text-slate-400">
             © {new Date().getFullYear()} Nivesh.
           </p>
         </div>

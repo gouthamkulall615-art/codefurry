@@ -100,20 +100,20 @@ function FeatureCard({ feature, index, inView }) {
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-paper-100 dark:bg-ink-800 text-marigold-500 border border-slate-200/60 dark:border-white/10 shadow-sm transition-transform duration-200 group-hover:scale-110">
             <Icon className="text-2xl" />
           </div>
-          <span className="rounded-full bg-slate-200/50 dark:bg-ink-800/80 px-3 py-1 font-body text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+          <span className="rounded-full bg-slate-200/50 dark:bg-ink-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:text-slate-300">
             {feature.tag}
           </span>
         </div>
 
-        <h3 className="mt-6 font-display text-xl font-bold tracking-tight text-ink-900 dark:text-paper-50">
+        <h3 className="mt-5 text-lg sm:text-xl font-semibold tracking-tight text-ink-900 dark:text-paper-50">
           {feature.title}
         </h3>
-        <p className="mt-3 font-body text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="mt-2.5 text-sm font-normal leading-relaxed text-slate-600 dark:text-slate-300">
           {feature.description}
         </p>
       </div>
 
-      <div className="mt-6 flex items-center gap-1 text-xs font-semibold text-marigold-600 dark:text-marigold-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+      <div className="mt-5 flex items-center gap-1 text-xs font-medium text-marigold-600 dark:text-marigold-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
         <span>Explore feature</span>
         <span>→</span>
       </div>
@@ -129,13 +129,13 @@ export default function Features() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mx-auto max-w-2xl text-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-paper-100 dark:bg-ink-900 border border-slate-200 dark:border-white/10 px-3.5 py-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-paper-100 dark:bg-ink-900 border border-slate-200 dark:border-white/10 px-3.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-300">
             <span>Intelligent SIP Assessment</span>
           </div>
-          <h2 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-ink-900 dark:text-paper-50">
+          <h2 className="mt-4 text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-[-0.02em] text-ink-900 dark:text-paper-50 leading-[1.18]">
             More than a SIP calculator.
           </h2>
-          <p className="mt-4 font-body text-base sm:text-lg text-slate-600 dark:text-slate-300">
+          <p className="mt-3.5 text-base sm:text-lg font-normal leading-relaxed text-slate-600 dark:text-slate-300">
             Traditional calculators only show you compounding graphs in ideal worlds.
             Nivesh prepares you for how markets actually behave.
           </p>

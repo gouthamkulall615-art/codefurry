@@ -5,7 +5,6 @@ import {
   PiPulse,
   PiCheckCircleFill,
   PiWarningCircle,
-  PiArrowsClockwise,
 } from "react-icons/pi";
 
 export default function DashboardMockup() {
@@ -26,15 +25,15 @@ export default function DashboardMockup() {
               <PiPulse />
             </div>
             <div>
-              <p className="font-display text-xs font-bold tracking-tight text-ink-900 dark:text-paper-50">
+              <p className="text-xs font-semibold tracking-tight text-ink-900 dark:text-paper-50">
                 Nivesh Reality Engine
               </p>
-              <p className="font-body text-[10px] text-slate-500 dark:text-slate-400">
+              <p className="text-[10px] text-slate-500 dark:text-slate-400">
                 Live Assessment
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 rounded-full bg-banyan-500/10 px-2.5 py-1 text-[11px] font-semibold text-banyan-600 dark:text-banyan-500">
+          <div className="flex items-center gap-1.5 rounded-full bg-banyan-500/10 px-2.5 py-1 text-[11px] font-medium text-banyan-600 dark:text-banyan-500">
             <span className="h-1.5 w-1.5 rounded-full bg-banyan-500 animate-ping" />
             <span>Optimal</span>
           </div>
@@ -49,17 +48,17 @@ export default function DashboardMockup() {
 
           <div className="flex items-start justify-between">
             <div>
-              <p className="font-body text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 SIP Health Score
               </p>
               <div className="mt-2 flex items-baseline gap-2">
-                <span className="font-mono text-5xl font-bold tracking-tight text-ink-900 dark:text-paper-50">
+                <span className="text-4xl sm:text-5xl font-semibold tracking-tight text-ink-900 dark:text-paper-50 tabular-nums">
                   82
                 </span>
-                <span className="font-mono text-base text-slate-400">/100</span>
+                <span className="text-sm font-normal text-slate-400">/100</span>
               </div>
             </div>
-            <div className="rounded-full bg-marigold-500/15 border border-marigold-500/30 px-3 py-1 text-xs font-bold text-marigold-600 dark:text-marigold-400 flex items-center gap-1">
+            <div className="rounded-full bg-marigold-500/15 border border-marigold-500/30 px-2.5 py-0.5 text-xs font-semibold text-marigold-600 dark:text-marigold-400 flex items-center gap-1">
               <PiShieldCheck className="text-sm" />
               <span>Strong</span>
             </div>
@@ -75,7 +74,7 @@ export default function DashboardMockup() {
                 <div className="h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-ink-700 overflow-hidden">
                   <div className="h-full w-[92%] rounded-full bg-marigold-500" />
                 </div>
-                <span className="font-mono text-xs font-bold text-ink-900 dark:text-paper-50">
+                <span className="text-xs font-semibold text-ink-900 dark:text-paper-50 tabular-nums">
                   92%
                 </span>
               </div>
@@ -88,7 +87,7 @@ export default function DashboardMockup() {
                 <div className="h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-ink-700 overflow-hidden">
                   <div className="h-full w-[96%] rounded-full bg-banyan-500" />
                 </div>
-                <span className="font-mono text-xs font-bold text-banyan-600 dark:text-banyan-500">
+                <span className="text-xs font-semibold text-banyan-600 dark:text-banyan-500 tabular-nums">
                   96%
                 </span>
               </div>
@@ -102,7 +101,7 @@ export default function DashboardMockup() {
             <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Monthly SIP
             </p>
-            <p className="mt-1 font-mono text-sm sm:text-base font-semibold text-ink-900 dark:text-paper-50">
+            <p className="mt-1 text-sm sm:text-base font-semibold text-ink-900 dark:text-paper-50 tabular-nums">
               ₹15,000<span className="text-xs font-normal text-slate-400">/mo</span>
             </p>
           </div>
@@ -110,7 +109,7 @@ export default function DashboardMockup() {
             <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Target Corpus
             </p>
-            <p className="mt-1 font-mono text-sm sm:text-base font-semibold text-banyan-600 dark:text-banyan-500">
+            <p className="mt-1 text-sm sm:text-base font-semibold text-banyan-600 dark:text-banyan-500 tabular-nums">
               ₹1.42 Cr
             </p>
           </div>
@@ -125,7 +124,7 @@ export default function DashboardMockup() {
                 10-Year Trajectory
               </span>
             </div>
-            <span className="font-mono text-[10px] text-slate-400">2026 → 2036</span>
+            <span className="text-[10px] font-medium text-slate-400 tabular-nums">2026 → 2036</span>
           </div>
           <svg viewBox="0 0 280 50" fill="none" className="w-full h-12" aria-hidden="true">
             <path
@@ -150,17 +149,17 @@ export default function DashboardMockup() {
 
       {/* Floating Card 1: Top Left - Market Volatility */}
       <div
-        className="hidden sm:flex absolute -top-5 -left-8 animate-float-slow items-center gap-3 rounded-2xl border border-slate-200/80 dark:border-white/15 bg-paper-50/95 dark:bg-ink-850/95 px-4 py-2.5 shadow-float dark:shadow-float-dark backdrop-blur-md"
+        className="hidden sm:flex absolute -top-5 -left-8 animate-float-slow items-center gap-3 rounded-2xl border border-slate-200/80 dark:border-white/15 bg-paper-50/95 dark:bg-ink-850/95 px-3.5 py-2.5 shadow-float dark:shadow-float-dark backdrop-blur-md"
         style={{ zIndex: 20 }}
       >
         <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-marigold-500/15 text-marigold-600 dark:text-marigold-400">
           <PiWarningCircle className="text-base" />
         </div>
         <div>
-          <p className="font-body text-[10px] font-medium text-slate-400 uppercase tracking-wider">
+          <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">
             Market Volatility
           </p>
-          <p className="font-body text-xs font-bold text-ink-900 dark:text-paper-50">
+          <p className="text-xs font-semibold text-ink-900 dark:text-paper-50">
             Medium · Stress-Tested
           </p>
         </div>
@@ -171,14 +170,14 @@ export default function DashboardMockup() {
         className="hidden sm:flex absolute -top-6 -right-6 animate-float-delayed items-center gap-2.5 rounded-2xl border border-slate-200/80 dark:border-white/15 bg-paper-50/95 dark:bg-ink-850/95 px-3.5 py-2.5 shadow-float dark:shadow-float-dark backdrop-blur-md"
         style={{ zIndex: 20 }}
       >
-        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-banyan-500/15 text-banyan-600 dark:text-banyan-500 font-mono text-xs font-bold">
+        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-banyan-500/15 text-banyan-600 dark:text-banyan-500 text-xs font-semibold tabular-nums">
           92%
         </div>
         <div>
-          <p className="font-body text-[10px] font-medium text-slate-400 uppercase">
+          <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wide">
             Goal Alignment
           </p>
-          <p className="font-body text-xs font-bold text-ink-900 dark:text-paper-50">
+          <p className="text-xs font-semibold text-ink-900 dark:text-paper-50">
             House Downpayment
           </p>
         </div>
@@ -186,15 +185,15 @@ export default function DashboardMockup() {
 
       {/* Floating Card 3: Bottom Left - SIP Consistency */}
       <div
-        className="hidden sm:flex absolute -bottom-4 -left-6 animate-float-reverse items-center gap-2.5 rounded-2xl border border-slate-200/80 dark:border-white/15 bg-paper-50/95 dark:bg-ink-850/95 px-4 py-2.5 shadow-float dark:shadow-float-dark backdrop-blur-md"
+        className="hidden sm:flex absolute -bottom-4 -left-6 animate-float-reverse items-center gap-2.5 rounded-2xl border border-slate-200/80 dark:border-white/15 bg-paper-50/95 dark:bg-ink-850/95 px-3.5 py-2.5 shadow-float dark:shadow-float-dark backdrop-blur-md"
         style={{ zIndex: 20 }}
       >
         <PiCheckCircleFill className="text-xl text-banyan-500" />
         <div>
-          <p className="font-body text-[10px] font-medium text-slate-400 uppercase">
+          <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wide">
             Discipline Metric
           </p>
-          <p className="font-body text-xs font-bold text-ink-900 dark:text-paper-50">
+          <p className="text-xs font-semibold text-ink-900 dark:text-paper-50">
             SIP Consistency: Excellent
           </p>
         </div>
@@ -202,18 +201,18 @@ export default function DashboardMockup() {
 
       {/* Floating Card 4: Bottom Right - Potential Corpus */}
       <div
-        className="hidden sm:flex absolute -bottom-6 -right-5 animate-float-slow items-center gap-3 rounded-2xl border border-slate-200/80 dark:border-white/15 bg-paper-50/95 dark:bg-ink-850/95 px-4 py-2.5 shadow-float dark:shadow-float-dark backdrop-blur-md"
+        className="hidden sm:flex absolute -bottom-6 -right-5 animate-float-slow items-center gap-3 rounded-2xl border border-slate-200/80 dark:border-white/15 bg-paper-50/95 dark:bg-ink-850/95 px-3.5 py-2.5 shadow-float dark:shadow-float-dark backdrop-blur-md"
         style={{ zIndex: 20 }}
       >
         <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-ink-900 dark:bg-ink-800 text-marigold-500 shadow-inner">
           <PiSparkle className="text-base" />
         </div>
         <div>
-          <p className="font-body text-[10px] font-medium text-slate-400 uppercase">
+          <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wide">
             Potential Corpus
           </p>
-          <p className="font-mono text-xs font-bold text-banyan-600 dark:text-banyan-400">
-            ₹1.42 Cr <span className="font-body text-[10px] text-slate-400">(Conservative)</span>
+          <p className="text-xs font-semibold text-banyan-600 dark:text-banyan-400 tabular-nums">
+            ₹1.42 Cr <span className="font-normal text-[10px] text-slate-400">(Conservative)</span>
           </p>
         </div>
       </div>

@@ -85,7 +85,7 @@ export default function Header() {
             <PiPulse className="text-xl sm:text-2xl" />
           </div>
           <div className="flex flex-col">
-            <span className="font-display text-xl sm:text-2xl font-bold tracking-tight text-ink-900 dark:text-paper-50">
+            <span className="text-xl sm:text-2xl font-semibold tracking-tight text-ink-900 dark:text-paper-50">
               Nivesh
             </span>
           </div>
@@ -98,7 +98,7 @@ export default function Header() {
               key={link.label}
               href={link.href}
               onClick={(e) => handleNavClick(e, link.href)}
-              className="rounded-full px-3.5 py-1.5 font-body text-sm font-medium text-slate-600 dark:text-slate-300 transition-colors hover:text-ink-900 dark:hover:text-paper-50 hover:bg-slate-200/40 dark:hover:bg-white/5"
+              className="rounded-full px-3.5 py-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 transition-colors hover:text-ink-900 dark:hover:text-paper-50 hover:bg-slate-200/40 dark:hover:bg-white/5"
             >
               {link.label}
             </a>
@@ -137,7 +137,7 @@ export default function Header() {
           ) : (
             <Link
               to="/login"
-              className="rounded-full px-3.5 py-1.5 font-body text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-ink-900 dark:hover:text-paper-50 transition-colors"
+              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-ink-900 dark:hover:text-paper-50 transition-colors"
             >
               Sign In
             </Link>
@@ -146,7 +146,7 @@ export default function Header() {
           {/* Start your check-in CTA */}
           <Link
             to="/questionnaire"
-            className="inline-flex items-center gap-2 rounded-full bg-ink-900 dark:bg-paper-50 px-5 py-2.5 font-body text-sm font-semibold text-paper-50 dark:text-ink-900 shadow-sm transition-all hover:bg-ink-800 dark:hover:bg-white hover:shadow-md hover:scale-[1.02] active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-full bg-ink-900 dark:bg-paper-50 px-4.5 py-2 text-sm font-semibold text-paper-50 dark:text-ink-900 shadow-sm transition-all hover:bg-ink-800 dark:hover:bg-white hover:shadow-md hover:scale-[1.02] active:scale-[0.98]"
           >
             <span>Start check-in</span>
             <PiArrowRight className="text-sm text-marigold-500" />
@@ -176,7 +176,7 @@ export default function Header() {
                 key={link.label}
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link.href)}
-                className="flex items-center justify-between rounded-xl px-4 py-3 font-body text-base font-medium text-ink-900 dark:text-paper-50 hover:bg-paper-100 dark:hover:bg-ink-800/60 transition-colors"
+                className="flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium text-ink-900 dark:text-paper-50 hover:bg-paper-100 dark:hover:bg-ink-800/60 transition-colors"
               >
                 <span>{link.label}</span>
                 <PiArrowRight className="text-slate-400 text-sm" />
@@ -186,7 +186,7 @@ export default function Header() {
             <Link
               to="/login"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between rounded-xl px-4 py-3 font-body text-base font-medium text-ink-900 dark:text-paper-50 hover:bg-paper-100 dark:hover:bg-ink-800/60 transition-colors"
+              className="flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium text-ink-900 dark:text-paper-50 hover:bg-paper-100 dark:hover:bg-ink-800/60 transition-colors"
             >
               <span>{isAuthenticated ? `Account (${user?.displayName})` : "Sign In"}</span>
               <PiArrowRight className="text-slate-400 text-sm" />
@@ -197,10 +197,10 @@ export default function Header() {
             <Link
               to="/questionnaire"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-marigold-500 py-3.5 font-body text-base font-semibold text-ink-950 shadow-md transition-transform active:scale-95"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-marigold-500 py-3.5 text-sm sm:text-base font-semibold text-ink-950 shadow-md transition-transform active:scale-95"
             >
               <span>Start your check-in</span>
-              <PiArrowRight className="text-lg" />
+              <PiArrowRight className="text-base" />
             </Link>
           </nav>
         </div>

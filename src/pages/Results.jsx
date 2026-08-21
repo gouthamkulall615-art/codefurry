@@ -43,8 +43,8 @@ import { calculatePlanAlternatives } from "../lib/planOptimizer";
 function SimpleTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-slate-200 bg-paper-100/95 px-3.5 py-2.5 shadow-card backdrop-blur-md dark:border-ink-600 dark:bg-ink-700/95 dark:shadow-card-dark text-xs font-mono">
-      <p className="mb-1.5 font-bold text-slate-500 dark:text-paper-100/60">
+    <div className="rounded-xl border border-slate-200 bg-paper-100/95 px-3.5 py-2.5 shadow-card backdrop-blur-md dark:border-ink-600 dark:bg-ink-700/95 dark:shadow-card-dark text-xs">
+      <p className="mb-1.5 font-semibold text-slate-500 dark:text-paper-100/60">
         Year {label}
       </p>
       {payload.map((p) => {
@@ -56,10 +56,10 @@ function SimpleTooltip({ active, payload, label }) {
               className="inline-block h-2 w-2 rounded-full shrink-0"
               style={{ backgroundColor: color }}
             />
-            <span className="text-slate-600 dark:text-paper-100/80">
+            <span className="text-slate-600 dark:text-paper-100/80 font-normal">
               {isBest ? "Best case" : "Downside"}:
             </span>
-            <span className="font-bold text-ink-900 dark:text-paper-50 tabular-nums">
+            <span className="font-semibold text-ink-900 dark:text-paper-50 tabular-nums">
               {formatINR(p.value)}
             </span>
           </div>
@@ -78,36 +78,36 @@ function MonteCarloTooltip({ active, payload, label }) {
   if (!point) return null;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-paper-100/95 px-3.5 py-2.5 shadow-card backdrop-blur-md dark:border-ink-600 dark:bg-ink-700/95 dark:shadow-card-dark text-xs font-mono min-w-[200px]">
-      <p className="mb-1.5 font-bold text-slate-500 dark:text-paper-100/60">
+    <div className="rounded-xl border border-slate-200 bg-paper-100/95 px-3.5 py-2.5 shadow-card backdrop-blur-md dark:border-ink-600 dark:bg-ink-700/95 dark:shadow-card-dark text-xs min-w-[200px]">
+      <p className="mb-1.5 font-semibold text-slate-500 dark:text-paper-100/60">
         Year {label}
       </p>
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-4 text-slate-600 dark:text-paper-100/80">
-          <span>90th percentile:</span>
-          <span className="font-bold text-ink-900 dark:text-paper-50 tabular-nums">
+          <span className="font-normal">90th percentile:</span>
+          <span className="font-semibold text-ink-900 dark:text-paper-50 tabular-nums">
             {formatINR(point.p90)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4 text-slate-600 dark:text-paper-100/80">
-          <span>75th percentile:</span>
-          <span className="font-bold text-ink-900 dark:text-paper-50 tabular-nums">
+          <span className="font-normal">75th percentile:</span>
+          <span className="font-semibold text-ink-900 dark:text-paper-50 tabular-nums">
             {formatINR(point.p75)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4 text-[#2F6F5E] dark:text-banyan-400 font-semibold py-0.5 border-y border-slate-200/50 dark:border-ink-600/50">
           <span>Median (50th):</span>
-          <span className="font-bold tabular-nums">{formatINR(point.p50)}</span>
+          <span className="font-semibold tabular-nums">{formatINR(point.p50)}</span>
         </div>
         <div className="flex items-center justify-between gap-4 text-slate-600 dark:text-paper-100/80">
-          <span>25th percentile:</span>
-          <span className="font-bold text-ink-900 dark:text-paper-50 tabular-nums">
+          <span className="font-normal">25th percentile:</span>
+          <span className="font-semibold text-ink-900 dark:text-paper-50 tabular-nums">
             {formatINR(point.p25)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4 text-slate-600 dark:text-paper-100/80">
-          <span>10th percentile:</span>
-          <span className="font-bold text-ink-900 dark:text-paper-50 tabular-nums">
+          <span className="font-normal">10th percentile:</span>
+          <span className="font-semibold text-ink-900 dark:text-paper-50 tabular-nums">
             {formatINR(point.p10)}
           </span>
         </div>
@@ -332,7 +332,7 @@ export default function Results() {
       <header className="flex items-center justify-between px-6 py-5 sm:px-10">
         <Link to="/" className="flex items-center gap-2.5 text-ink-900 dark:text-paper-50">
           <PiPulse className="text-2xl text-marigold-500" />
-          <span className="font-display text-xl font-semibold tracking-tight">
+          <span className="text-xl font-semibold tracking-tight">
             Nivesh
           </span>
         </Link>
@@ -352,10 +352,10 @@ export default function Results() {
 
       {/* ── Content ── */}
       <main className="mx-auto max-w-3xl px-4 pb-16 pt-4 sm:px-8">
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl dark:text-paper-50">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink-900 dark:text-paper-50">
           {isReverse ? "Target Goal Plan, calculated" : "Your SIP, honestly assessed"}
         </h1>
-        <p className="mt-2 font-body text-sm text-slate-500 dark:text-paper-100/50">
+        <p className="mt-2 text-sm font-normal text-slate-500 dark:text-paper-100/50">
           {isReverse
             ? `Here's what it takes to reach ${formatINR(answers.goalAmount)} in ${answers.years} years.`
             : "Here's what the numbers say about your plan."}
@@ -372,16 +372,16 @@ export default function Results() {
               <PiTrendUp className="text-xl shrink-0" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-body text-xs font-semibold uppercase tracking-wider text-slate-500 truncate dark:text-paper-100/50">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 truncate dark:text-paper-100/50">
                 {isReverse ? "In a good market" : "Best case"}
               </p>
               <p
-                className="mt-1 font-mono text-xl sm:text-[clamp(1.15rem,1.8vw,1.5rem)] font-bold text-ink-900 dark:text-paper-50 tabular-nums tracking-tight truncate leading-tight"
+                className="mt-1 text-xl sm:text-[clamp(1.15rem,1.8vw,1.5rem)] font-semibold text-ink-900 dark:text-paper-50 tabular-nums tracking-tight truncate leading-tight"
                 title={isReverse ? `${formatINR(requiredSipBest)}/mo` : formatINR(bestFinal)}
               >
                 {isReverse ? `${formatINR(requiredSipBest)}/mo` : formatINR(bestFinal)}
               </p>
-              <p className="mt-1 font-body text-xs text-slate-500 truncate dark:text-paper-100/50">
+              <p className="mt-1 text-xs font-normal text-slate-500 truncate dark:text-paper-100/50">
                 {isReverse ? `at ${Math.round(answers.bestRate * 100)}% return` : `by ${targetYear}`}
               </p>
             </div>
@@ -396,16 +396,16 @@ export default function Results() {
               <PiShieldCheck className="text-xl shrink-0" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-body text-xs font-semibold uppercase tracking-wider text-slate-500 truncate dark:text-paper-100/50">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 truncate dark:text-paper-100/50">
                 {isReverse ? "Even in bad years" : "Even in bad years"}
               </p>
               <p
-                className="mt-1 font-mono text-xl sm:text-[clamp(1.15rem,1.8vw,1.5rem)] font-bold text-ink-900 dark:text-paper-50 tabular-nums tracking-tight truncate leading-tight"
+                className="mt-1 text-xl sm:text-[clamp(1.15rem,1.8vw,1.5rem)] font-semibold text-ink-900 dark:text-paper-50 tabular-nums tracking-tight truncate leading-tight"
                 title={isReverse ? `${formatINR(requiredSipDownside)}/mo` : formatINR(downsideFinal)}
               >
                 {isReverse ? `${formatINR(requiredSipDownside)}/mo` : formatINR(downsideFinal)}
               </p>
-              <p className="mt-1 font-body text-xs text-slate-500 truncate dark:text-paper-100/50">
+              <p className="mt-1 text-xs font-normal text-slate-500 truncate dark:text-paper-100/50">
                 {isReverse ? `at ${Math.round(answers.downsideRate * 100)}% return` : "plan still holds up"}
               </p>
             </div>
@@ -420,17 +420,17 @@ export default function Results() {
               <PiTarget className="text-xl shrink-0" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-body text-xs font-semibold uppercase tracking-wider text-slate-500 truncate dark:text-paper-100/50">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 truncate dark:text-paper-100/50">
                 {isReverse ? "Target Goal" : "Your target"}
               </p>
               <p
-                className="mt-1 font-mono text-xl sm:text-[clamp(1.15rem,1.8vw,1.5rem)] font-bold text-ink-900 dark:text-paper-50 tabular-nums tracking-tight truncate leading-tight"
+                className="mt-1 text-xl sm:text-[clamp(1.15rem,1.8vw,1.5rem)] font-semibold text-ink-900 dark:text-paper-50 tabular-nums tracking-tight truncate leading-tight"
                 title={formatINR(answers.goalAmount)}
               >
                 {formatINR(answers.goalAmount)}
               </p>
               <p
-                className="mt-1 font-body text-xs text-slate-500 truncate dark:text-paper-100/50"
+                className="mt-1 text-xs font-normal text-slate-500 truncate dark:text-paper-100/50"
                 title={isReverse ? `${answers.years} yrs • ${answers.goalLabel}` : answers.goalLabel}
               >
                 {isReverse ? `in ${answers.years} yrs (${answers.goalLabel})` : answers.goalLabel}
@@ -452,7 +452,7 @@ export default function Results() {
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-body text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-paper-100/50">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-paper-100/50">
                       Estimated Goal Probability
                     </h3>
 
@@ -473,17 +473,17 @@ export default function Results() {
                     </div>
                   </div>
 
-                  <p className="mt-1 text-xs text-slate-500 dark:text-paper-100/50">
+                  <p className="mt-1 text-xs font-normal text-slate-500 dark:text-paper-100/50">
                     Based on 1,000 simulated market scenarios
                   </p>
                 </div>
               </div>
 
               <div className="flex items-baseline gap-2 sm:text-right self-end sm:self-center shrink-0">
-                <span className="font-mono text-3xl sm:text-4xl font-bold text-banyan-600 dark:text-banyan-400 tabular-nums">
+                <span className="text-3xl sm:text-4xl font-semibold text-banyan-600 dark:text-banyan-400 tabular-nums">
                   {probPercent}%
                 </span>
-                <span className="text-xs font-medium text-slate-500 dark:text-paper-100/50">
+                <span className="text-xs font-normal text-slate-500 dark:text-paper-100/50">
                   estimated probability
                 </span>
               </div>
@@ -501,14 +501,14 @@ export default function Results() {
           {/* Header with View Toggle */}
           <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-base font-semibold text-ink-900 dark:text-paper-50">
+              <h2 className="text-base font-semibold text-ink-900 dark:text-paper-50">
                 {chartView === "fan"
                   ? "Monte Carlo Probability Range"
                   : isReverse
                     ? "Goal Projection"
                     : "Growth Projection"}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-paper-100/50">
+              <p className="text-xs font-normal text-slate-500 dark:text-paper-100/50">
                 {chartView === "fan"
                   ? "Distribution of outcomes across 1,000 market paths"
                   : isReverse
@@ -548,10 +548,10 @@ export default function Results() {
 
           {/* Legend */}
           {chartView === "simple" ? (
-            <div className="mb-3 flex items-center gap-4 text-xs font-mono">
+            <div className="mb-3 flex items-center gap-4 text-xs">
               <div className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#2F6F5E]" />
-                <span className="text-slate-600 dark:text-paper-100/70">
+                <span className="text-slate-600 dark:text-paper-100/70 font-medium">
                   {isReverse
                     ? `Best case (${formatINR(requiredSipBest)}/mo)`
                     : `Best case (${Math.round(answers.bestRate * 100)}%)`}
@@ -559,7 +559,7 @@ export default function Results() {
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="h-0.5 w-3 border-t-2 border-dashed border-[#C1503F]" />
-                <span className="text-slate-600 dark:text-paper-100/70">
+                <span className="text-slate-600 dark:text-paper-100/70 font-medium">
                   {isReverse
                     ? `Downside (${formatINR(requiredSipDownside)}/mo)`
                     : `Downside (${Math.round(answers.downsideRate * 100)}%)`}
@@ -567,16 +567,16 @@ export default function Results() {
               </div>
             </div>
           ) : (
-            <div className="mb-3 flex flex-wrap items-center gap-4 text-xs font-mono">
+            <div className="mb-3 flex flex-wrap items-center gap-4 text-xs">
               <div className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#2F6F5E]" />
-                <span className="text-slate-600 dark:text-paper-100/70">
+                <span className="text-slate-600 dark:text-paper-100/70 font-medium">
                   Median (50th percentile)
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="h-2.5 w-3 rounded-sm bg-[#2F6F5E]/30" />
-                <span className="text-slate-600 dark:text-paper-100/70">
+                <span className="text-slate-600 dark:text-paper-100/70 font-medium">
                   Likely (25th–75th %)
                 </span>
               </div>
@@ -625,7 +625,7 @@ export default function Results() {
                     dataKey="year"
                     tick={{
                       fontSize: 10,
-                      fontFamily: "IBM Plex Mono, monospace",
+                      fontFamily: "'Inter', -apple-system, sans-serif",
                       fill: axisTextColor,
                     }}
                     axisLine={false}
@@ -635,7 +635,7 @@ export default function Results() {
                     tickFormatter={(v) => formatINR(v, { compact: true })}
                     tick={{
                       fontSize: 10,
-                      fontFamily: "IBM Plex Mono, monospace",
+                      fontFamily: "'Inter', -apple-system, sans-serif",
                       fill: axisTextColor,
                     }}
                     axisLine={false}
@@ -708,7 +708,7 @@ export default function Results() {
                     dataKey="year"
                     tick={{
                       fontSize: 10,
-                      fontFamily: "IBM Plex Mono, monospace",
+                      fontFamily: "'Inter', -apple-system, sans-serif",
                       fill: axisTextColor,
                     }}
                     axisLine={false}
@@ -718,7 +718,7 @@ export default function Results() {
                     tickFormatter={(v) => formatINR(v, { compact: true })}
                     tick={{
                       fontSize: 10,
-                      fontFamily: "IBM Plex Mono, monospace",
+                      fontFamily: "'Inter', -apple-system, sans-serif",
                       fill: axisTextColor,
                     }}
                     axisLine={false}
@@ -809,9 +809,9 @@ export default function Results() {
         >
           <div className="flex items-center gap-2 text-marigold-600">
             <PiSparkle className="text-lg" />
-            <span className="font-body text-sm font-semibold">Nivesh says</span>
+            <span className="text-xs font-semibold uppercase tracking-wider">Nivesh says</span>
           </div>
-          <p className="animate-fade-in mt-3 font-body text-base leading-relaxed text-ink-700 md:text-lg dark:text-paper-100/80">
+          <p className="animate-fade-in mt-3 text-base leading-relaxed font-normal text-ink-800 md:text-lg dark:text-paper-100/80">
             &ldquo;{chartView === "fan" ? fanNarrative : simpleNarrative}&rdquo;
           </p>
         </div>
@@ -830,10 +830,10 @@ export default function Results() {
                 <PiSliders className="text-xl" />
               </div>
               <div>
-                <h2 className="font-display text-xl font-bold tracking-tight text-ink-900 dark:text-paper-50 sm:text-2xl">
+                <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-ink-900 dark:text-paper-50">
                   Fix My Plan
                 </h2>
-                <p className="mt-0.5 font-body text-xs text-slate-500 dark:text-paper-100/60 sm:text-sm">
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-paper-100/60 sm:text-sm font-normal">
                   {alternatives.current.status === "resilient"
                     ? "Your plan already looks resilient. Here are a few ways to strengthen it further."
                     : alternatives.current.status === "needs_boost"
@@ -847,13 +847,13 @@ export default function Results() {
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper-50 p-4 dark:bg-ink-700 border border-slate-200 dark:border-ink-600">
               <div className="text-xs text-slate-600 dark:text-paper-100/80">
                 <span className="font-semibold text-ink-900 dark:text-paper-50">Current plan:</span>{" "}
-                <span className="font-mono">{formatINR(effectiveMonthly)}/mo</span> ·{" "}
-                <span className="font-mono">{answers.years} years</span> ·{" "}
-                <span className="font-mono">{formatINR(answers.goalAmount)} goal</span>
+                <span className="tabular-nums font-medium">{formatINR(effectiveMonthly)}/mo</span> ·{" "}
+                <span className="tabular-nums font-medium">{answers.years} years</span> ·{" "}
+                <span className="tabular-nums font-medium">{formatINR(answers.goalAmount)} goal</span>
               </div>
-              <div className="flex items-center gap-1.5 text-xs font-mono">
+              <div className="flex items-center gap-1.5 text-xs">
                 <span className="text-slate-500 dark:text-paper-100/50">Estimated probability:</span>
-                <span className="font-bold text-ink-900 dark:text-paper-50">{probPercent}%</span>
+                <span className="font-semibold text-ink-900 dark:text-paper-50 tabular-nums">{probPercent}%</span>
               </div>
             </div>
 
@@ -869,7 +869,7 @@ export default function Results() {
                 )}
               >
                 {alternatives.recommendedId === "sip" && (
-                  <div className="absolute -top-2.5 right-4 rounded-full bg-marigold-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-900 shadow-sm">
+                  <div className="absolute -top-2.5 right-4 rounded-full bg-marigold-500 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-900 shadow-sm">
                     Recommended
                   </div>
                 )}
@@ -881,12 +881,12 @@ export default function Results() {
                   </div>
 
                   {/* Value change */}
-                  <div className="mt-3 flex items-baseline gap-1.5 font-mono text-sm font-bold text-ink-900 dark:text-paper-50 tabular-nums">
+                  <div className="mt-3 flex items-baseline gap-1.5 text-sm font-semibold text-ink-900 dark:text-paper-50 tabular-nums">
                     <span className="text-slate-400 line-through text-xs font-normal">
                       {formatINR(alternatives.increaseSip.originalValue)}
                     </span>
                     <span>→</span>
-                    <span className="text-banyan-600 dark:text-banyan-400 text-base">
+                    <span className="text-banyan-600 dark:text-banyan-400 text-base font-semibold">
                       {formatINR(alternatives.increaseSip.newValue)}/mo
                     </span>
                   </div>
@@ -896,18 +896,18 @@ export default function Results() {
                     <p className="text-[11px] font-medium text-slate-500 dark:text-paper-100/50 uppercase tracking-wide">
                       Estimated probability
                     </p>
-                    <div className="mt-0.5 flex items-baseline gap-2 font-mono tabular-nums">
+                    <div className="mt-0.5 flex items-baseline gap-2 tabular-nums">
                       <span className="text-sm font-semibold text-ink-900 dark:text-paper-50">
                         {probPercent}% → {Math.round(alternatives.increaseSip.probability * 100)}%
                       </span>
                     </div>
-                    <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-banyan-600/10 px-2 py-0.5 text-[11px] font-semibold text-banyan-600 dark:text-banyan-400">
+                    <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-banyan-600/10 px-2 py-0.5 text-[11px] font-semibold text-banyan-600 dark:text-banyan-400 tabular-nums">
                       <span>+{alternatives.increaseSip.diffPoints} percentage points</span>
                     </div>
                   </div>
 
                   {/* Why explanation */}
-                  <p className="mt-3 text-xs text-slate-500 dark:text-paper-100/60 leading-relaxed">
+                  <p className="mt-3 text-xs text-slate-500 dark:text-paper-100/60 leading-relaxed font-normal">
                     {alternatives.increaseSip.explanation}
                   </p>
                 </div>
@@ -933,7 +933,7 @@ export default function Results() {
                 )}
               >
                 {alternatives.recommendedId === "horizon" && (
-                  <div className="absolute -top-2.5 right-4 rounded-full bg-marigold-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-900 shadow-sm">
+                  <div className="absolute -top-2.5 right-4 rounded-full bg-marigold-500 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-900 shadow-sm">
                     Recommended
                   </div>
                 )}
@@ -945,12 +945,12 @@ export default function Results() {
                   </div>
 
                   {/* Value change */}
-                  <div className="mt-3 flex items-baseline gap-1.5 font-mono text-sm font-bold text-ink-900 dark:text-paper-50 tabular-nums">
+                  <div className="mt-3 flex items-baseline gap-1.5 text-sm font-semibold text-ink-900 dark:text-paper-50 tabular-nums">
                     <span className="text-slate-400 line-through text-xs font-normal">
                       {alternatives.extendHorizon.originalValue} yrs
                     </span>
                     <span>→</span>
-                    <span className="text-marigold-600 text-base">
+                    <span className="text-marigold-600 text-base font-semibold">
                       {alternatives.extendHorizon.newValue} years
                     </span>
                   </div>
@@ -960,18 +960,18 @@ export default function Results() {
                     <p className="text-[11px] font-medium text-slate-500 dark:text-paper-100/50 uppercase tracking-wide">
                       Estimated probability
                     </p>
-                    <div className="mt-0.5 flex items-baseline gap-2 font-mono tabular-nums">
+                    <div className="mt-0.5 flex items-baseline gap-2 tabular-nums">
                       <span className="text-sm font-semibold text-ink-900 dark:text-paper-50">
                         {probPercent}% → {Math.round(alternatives.extendHorizon.probability * 100)}%
                       </span>
                     </div>
-                    <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-banyan-600/10 px-2 py-0.5 text-[11px] font-semibold text-banyan-600 dark:text-banyan-400">
+                    <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-banyan-600/10 px-2 py-0.5 text-[11px] font-semibold text-banyan-600 dark:text-banyan-400 tabular-nums">
                       <span>+{alternatives.extendHorizon.diffPoints} percentage points</span>
                     </div>
                   </div>
 
                   {/* Why explanation */}
-                  <p className="mt-3 text-xs text-slate-500 dark:text-paper-100/60 leading-relaxed">
+                  <p className="mt-3 text-xs text-slate-500 dark:text-paper-100/60 leading-relaxed font-normal">
                     {alternatives.extendHorizon.explanation}
                   </p>
                 </div>
@@ -997,7 +997,7 @@ export default function Results() {
                 )}
               >
                 {alternatives.recommendedId === "target" && (
-                  <div className="absolute -top-2.5 right-4 rounded-full bg-marigold-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-900 shadow-sm">
+                  <div className="absolute -top-2.5 right-4 rounded-full bg-marigold-500 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-900 shadow-sm">
                     Recommended
                   </div>
                 )}
@@ -1009,12 +1009,12 @@ export default function Results() {
                   </div>
 
                   {/* Value change */}
-                  <div className="mt-3 flex items-baseline gap-1.5 font-mono text-sm font-bold text-ink-900 dark:text-paper-50 tabular-nums">
+                  <div className="mt-3 flex items-baseline gap-1.5 text-sm font-semibold text-ink-900 dark:text-paper-50 tabular-nums">
                     <span className="text-slate-400 line-through text-xs font-normal">
                       {formatINR(alternatives.reduceTarget.originalValue, { compact: true })}
                     </span>
                     <span>→</span>
-                    <span className="text-ink-900 dark:text-paper-50 text-base">
+                    <span className="text-ink-900 dark:text-paper-50 text-base font-semibold">
                       {formatINR(alternatives.reduceTarget.newValue, { compact: true })}
                     </span>
                   </div>
@@ -1024,18 +1024,18 @@ export default function Results() {
                     <p className="text-[11px] font-medium text-slate-500 dark:text-paper-100/50 uppercase tracking-wide">
                       Estimated probability
                     </p>
-                    <div className="mt-0.5 flex items-baseline gap-2 font-mono tabular-nums">
+                    <div className="mt-0.5 flex items-baseline gap-2 tabular-nums">
                       <span className="text-sm font-semibold text-ink-900 dark:text-paper-50">
                         {probPercent}% → {Math.round(alternatives.reduceTarget.probability * 100)}%
                       </span>
                     </div>
-                    <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-banyan-600/10 px-2 py-0.5 text-[11px] font-semibold text-banyan-600 dark:text-banyan-400">
+                    <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-banyan-600/10 px-2 py-0.5 text-[11px] font-semibold text-banyan-600 dark:text-banyan-400 tabular-nums">
                       <span>+{alternatives.reduceTarget.diffPoints} percentage points</span>
                     </div>
                   </div>
 
                   {/* Why explanation */}
-                  <p className="mt-3 text-xs text-slate-500 dark:text-paper-100/60 leading-relaxed">
+                  <p className="mt-3 text-xs text-slate-500 dark:text-paper-100/60 leading-relaxed font-normal">
                     {alternatives.reduceTarget.explanation}
                   </p>
                 </div>
@@ -1065,7 +1065,7 @@ export default function Results() {
                 <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-ink-600">
                   <div className="flex items-center gap-2">
                     <PiLightning className="text-lg text-marigold-600" />
-                    <h3 className="font-display text-sm font-bold text-ink-900 dark:text-paper-50">
+                    <h3 className="text-sm font-semibold text-ink-900 dark:text-paper-50">
                       Plan Preview: {activePreviewData.title}
                     </h3>
                   </div>
@@ -1080,10 +1080,10 @@ export default function Results() {
 
                 <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="rounded-xl bg-paper-100 p-3.5 dark:bg-ink-800">
-                    <p className="text-[11px] font-semibold uppercase text-slate-500 dark:text-paper-100/50">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-paper-100/50">
                       Proposed Adjustment
                     </p>
-                    <p className="mt-1 font-mono text-base font-bold text-ink-900 dark:text-paper-50">
+                    <p className="mt-1 text-base font-semibold text-ink-900 dark:text-paper-50 tabular-nums">
                       {previewLever === "sip" &&
                         `${formatINR(activePreviewData.originalValue)} → ${formatINR(activePreviewData.newValue)} / month`}
                       {previewLever === "horizon" &&
@@ -1094,10 +1094,10 @@ export default function Results() {
                   </div>
 
                   <div className="rounded-xl bg-paper-100 p-3.5 dark:bg-ink-800">
-                    <p className="text-[11px] font-semibold uppercase text-slate-500 dark:text-paper-100/50">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-paper-100/50">
                       Projected Outcome
                     </p>
-                    <p className="mt-1 font-mono text-base font-bold text-banyan-600 dark:text-banyan-400">
+                    <p className="mt-1 text-base font-semibold text-banyan-600 dark:text-banyan-400 tabular-nums">
                       {probPercent}% → {Math.round(activePreviewData.probability * 100)}%{" "}
                       <span className="text-xs font-normal">
                         (+{activePreviewData.diffPoints} percentage points)
@@ -1106,7 +1106,7 @@ export default function Results() {
                   </div>
                 </div>
 
-                <p className="mt-3 text-xs text-slate-500 dark:text-paper-100/60 leading-relaxed">
+                <p className="mt-3 text-xs text-slate-500 dark:text-paper-100/60 leading-relaxed font-normal">
                   {activePreviewData.explanation}
                 </p>
 
@@ -1139,7 +1139,7 @@ export default function Results() {
         >
           <Link
             to="/questionnaire"
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-6 py-3 font-body text-sm font-semibold text-ink-900 transition-colors hover:bg-paper-100 dark:border-ink-600 dark:text-paper-50 dark:hover:bg-ink-700"
+            className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-6 py-3 text-sm font-semibold text-ink-900 transition-colors hover:bg-paper-100 dark:border-ink-600 dark:text-paper-50 dark:hover:bg-ink-700"
           >
             <PiArrowCounterClockwise className="text-base" />
             Try another scenario

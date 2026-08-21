@@ -286,7 +286,7 @@ export default function Questionnaire() {
         </div>
         <p
           key={loadingMsg}
-          className="animate-fade-in mt-8 font-body text-base font-medium text-slate-500 dark:text-paper-100/60"
+          className="animate-fade-in mt-8 text-base font-medium text-slate-500 dark:text-paper-100/60"
         >
           {LOADING_MESSAGES[loadingMsg]}
         </p>
@@ -324,7 +324,7 @@ export default function Questionnaire() {
           <ThemeToggle className="border border-slate-200 text-slate-500 hover:text-ink-900 hover:bg-paper-100 dark:border-ink-600 dark:text-paper-50/60 dark:hover:text-paper-50 dark:hover:bg-ink-700" />
           <div className="flex items-center gap-2 text-ink-900 dark:text-paper-50">
             <PiPulse className="text-2xl text-marigold-500" />
-            <span className="font-display text-xl font-semibold tracking-tight">
+            <span className="text-xl font-semibold tracking-tight">
               Nivesh
             </span>
           </div>
@@ -374,7 +374,7 @@ export default function Questionnaire() {
               )}
             />
           ))}
-          <span className="ml-3 font-body text-xs font-medium text-slate-500 dark:text-paper-100/50">
+          <span className="ml-3 text-xs font-medium text-slate-500 dark:text-paper-100/50">
             Step {step + 1} of {total}
           </span>
         </div>
@@ -387,10 +387,10 @@ export default function Questionnaire() {
             </div>
           )}
 
-          <h1 className="font-display text-2xl font-semibold leading-snug text-ink-900 sm:text-3xl whitespace-pre-line dark:text-paper-50">
+          <h1 className="text-2xl sm:text-3xl font-semibold leading-snug tracking-tight text-ink-900 whitespace-pre-line dark:text-paper-50">
             {current.question}
           </h1>
-          <p className="mt-3 font-body text-sm text-slate-500 dark:text-paper-100/50">
+          <p className="mt-3 text-sm font-normal text-slate-500 dark:text-paper-100/50">
             {current.hint}
           </p>
 
@@ -404,7 +404,7 @@ export default function Questionnaire() {
                 onChange={handleTextChange}
                 placeholder={current.placeholder}
                 autoFocus
-                className="w-full border-b-2 border-slate-200 bg-transparent pb-3 text-center font-body text-lg text-ink-900 placeholder:text-slate-500/50 transition-colors focus:border-marigold-500 focus:outline-none dark:border-ink-600 dark:text-paper-50 dark:placeholder:text-paper-100/30"
+                className="w-full border-b-2 border-slate-200 bg-transparent pb-3 text-center text-lg font-normal text-ink-900 placeholder:text-slate-500/50 transition-colors focus:border-marigold-500 focus:outline-none dark:border-ink-600 dark:text-paper-50 dark:placeholder:text-paper-100/30 tabular-nums"
               />
             </div>
           )}
@@ -421,7 +421,7 @@ export default function Questionnaire() {
                       type="button"
                       onClick={() => handleSelect(opt)}
                       className={cn(
-                        "relative flex items-center justify-center gap-2 rounded-2xl px-4 py-3.5 font-body text-sm font-medium transition-all duration-150",
+                        "relative flex items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-medium transition-all duration-150 tabular-nums",
                         isSelected
                           ? "border-2 border-marigold-500 bg-marigold-500/5 text-ink-900 dark:text-paper-50"
                           : "border border-slate-200 bg-paper-50 text-ink-900 hover:bg-paper-100 dark:border-ink-600 dark:bg-ink-700 dark:text-paper-50 dark:hover:bg-ink-600"
@@ -443,7 +443,7 @@ export default function Questionnaire() {
                   value={currentAnswer}
                   onChange={handleTextChange}
                   placeholder={current.placeholder}
-                  className="w-full border-b-2 border-slate-200 bg-transparent pb-2 text-center font-body text-base text-ink-900 placeholder:text-slate-500/50 transition-colors focus:border-marigold-500 focus:outline-none dark:border-ink-600 dark:text-paper-50 dark:placeholder:text-paper-100/30"
+                  className="w-full border-b-2 border-slate-200 bg-transparent pb-2 text-center text-base font-normal text-ink-900 placeholder:text-slate-500/50 transition-colors focus:border-marigold-500 focus:outline-none dark:border-ink-600 dark:text-paper-50 dark:placeholder:text-paper-100/30 tabular-nums"
                 />
               </div>
             </div>
@@ -460,7 +460,7 @@ export default function Questionnaire() {
                     type="button"
                     onClick={() => handleSelect(opt)}
                     className={cn(
-                      "relative flex items-center justify-center gap-2 rounded-2xl px-4 py-4 font-body text-sm font-medium transition-all duration-150",
+                      "relative flex items-center justify-center gap-2 rounded-2xl px-4 py-4 text-sm font-medium transition-all duration-150",
                       isSelected
                         ? "border-2 border-marigold-500 bg-marigold-500/5 text-ink-900 dark:text-paper-50"
                         : "border border-slate-200 bg-paper-50 text-ink-900 hover:bg-paper-100 dark:border-ink-600 dark:bg-ink-700 dark:text-paper-50 dark:hover:bg-ink-600"
@@ -483,7 +483,7 @@ export default function Questionnaire() {
           onClick={handleNext}
           disabled={!canAdvance}
           className={cn(
-            "mt-12 inline-flex items-center gap-2 rounded-full px-8 py-3 font-body text-sm font-semibold transition-all",
+            "mt-12 inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-semibold transition-all",
             canAdvance
               ? "bg-marigold-500 text-ink-900 shadow-lg shadow-marigold-500/20 hover:bg-marigold-600"
               : "cursor-not-allowed bg-slate-200 text-slate-500 dark:bg-ink-600 dark:text-paper-100/40"
