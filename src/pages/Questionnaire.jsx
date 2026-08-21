@@ -10,6 +10,7 @@ import {
 import { cn } from "../lib/utils";
 import PulseLine from "../components/PulseLine";
 import ThemeToggle from "../components/ThemeToggle";
+import BackButton from "../components/BackButton";
 
 /* ─────────────────────────────────────────────────────
    Question definitions for both Forward and Reverse modes
@@ -317,7 +318,14 @@ export default function Questionnaire() {
             Back
           </button>
         ) : (
-          <div />
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-1.5 rounded-full border border-slate-200 px-4 py-2 text-xs font-medium text-ink-900 transition-colors hover:bg-paper-100 dark:border-ink-600 dark:text-paper-50 dark:hover:bg-ink-700"
+          >
+            <PiArrowLeft className="text-sm" />
+            Back
+          </button>
         )}
 
         <div className="flex items-center gap-3">

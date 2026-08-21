@@ -149,7 +149,7 @@ export default function DashboardMockup() {
 
       {/* Floating Card 1: Top Left - Market Volatility */}
       <div
-        className="hidden sm:flex absolute -top-5 -left-8 animate-float-slow items-center gap-3 rounded-2xl border border-slate-200/80 dark:border-white/15 bg-paper-50/95 dark:bg-ink-850/95 px-3.5 py-2.5 shadow-float dark:shadow-float-dark backdrop-blur-md"
+        className="hidden sm:flex absolute -top-12 -left-12 lg:-left-20 animate-float-slow items-center gap-3 rounded-2xl border border-slate-200/80 dark:border-white/15 bg-paper-50/95 dark:bg-ink-800/95 px-3.5 py-2.5 shadow-float dark:shadow-float-dark backdrop-blur-md"
         style={{ zIndex: 20 }}
       >
         <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-marigold-500/15 text-marigold-600 dark:text-marigold-400">
@@ -167,7 +167,7 @@ export default function DashboardMockup() {
 
       {/* Floating Card 2: Top Right - Goal Alignment */}
       <div
-        className="hidden sm:flex absolute -top-6 -right-6 animate-float-delayed items-center gap-2.5 rounded-2xl border border-slate-200/80 dark:border-white/15 bg-paper-50/95 dark:bg-ink-850/95 px-3.5 py-2.5 shadow-float dark:shadow-float-dark backdrop-blur-md"
+        className="hidden sm:flex absolute -top-12 -right-12 lg:-right-20 animate-float-delayed items-center gap-2.5 rounded-2xl border border-slate-200/80 dark:border-white/15 bg-paper-50/95 dark:bg-ink-800/95 px-3.5 py-2.5 shadow-float dark:shadow-float-dark backdrop-blur-md"
         style={{ zIndex: 20 }}
       >
         <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-banyan-500/15 text-banyan-600 dark:text-banyan-500 text-xs font-semibold tabular-nums">
@@ -185,7 +185,7 @@ export default function DashboardMockup() {
 
       {/* Floating Card 3: Bottom Left - SIP Consistency */}
       <div
-        className="hidden sm:flex absolute -bottom-4 -left-6 animate-float-reverse items-center gap-2.5 rounded-2xl border border-slate-200/80 dark:border-white/15 bg-paper-50/95 dark:bg-ink-850/95 px-3.5 py-2.5 shadow-float dark:shadow-float-dark backdrop-blur-md"
+        className="hidden sm:flex absolute -bottom-12 -left-12 lg:-left-20 animate-float-reverse items-center gap-2.5 rounded-2xl border border-slate-200/80 dark:border-white/15 bg-paper-50/95 dark:bg-ink-800/95 px-3.5 py-2.5 shadow-float dark:shadow-float-dark backdrop-blur-md"
         style={{ zIndex: 20 }}
       >
         <PiCheckCircleFill className="text-xl text-banyan-500" />
@@ -201,7 +201,7 @@ export default function DashboardMockup() {
 
       {/* Floating Card 4: Bottom Right - Potential Corpus */}
       <div
-        className="hidden sm:flex absolute -bottom-6 -right-5 animate-float-slow items-center gap-3 rounded-2xl border border-slate-200/80 dark:border-white/15 bg-paper-50/95 dark:bg-ink-850/95 px-3.5 py-2.5 shadow-float dark:shadow-float-dark backdrop-blur-md"
+        className="hidden sm:flex absolute -bottom-12 -right-12 lg:-right-20 animate-float-slow items-center gap-3 rounded-2xl border border-slate-200/80 dark:border-white/15 bg-paper-50/95 dark:bg-ink-800/95 px-3.5 py-2.5 shadow-float dark:shadow-float-dark backdrop-blur-md"
         style={{ zIndex: 20 }}
       >
         <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-ink-900 dark:bg-ink-800 text-marigold-500 shadow-inner">

@@ -50,13 +50,14 @@ export default function CursorGlow() {
     document.addEventListener("mouseenter", handleMouseEnter);
 
     const animate = () => {
-      // Lerp smoothing (12% per frame)
-      currentX += (mouseX - currentX) * 0.12;
-      currentY += (mouseY - currentY) * 0.12;
+      // Lerp smoothing (4% per frame for a thick, heavy fluid feel)
+      currentX += (mouseX - currentX) * 0.04;
+      currentY += (mouseY - currentY) * 0.04;
 
       if (el) {
-        const size = isHoveringInteractive ? 360 : 260;
-        const opacity = isHoveringInteractive ? 0.22 : 0.14;
+        // Much larger sizes to feel like an ambient fluid glow
+        const size = isHoveringInteractive ? 600 : 400;
+        const opacity = isHoveringInteractive ? 0.25 : 0.15;
         el.style.transform = `translate3d(${currentX - size / 2}px, ${currentY - size / 2}px, 0)`;
         el.style.width = `${size}px`;
         el.style.height = `${size}px`;
@@ -80,10 +81,10 @@ export default function CursorGlow() {
     <div
       ref={glowRef}
       aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-0 z-40 rounded-full blur-3xl transition-opacity duration-300 opacity-0 bg-marigold-500 will-change-transform hidden md:block"
+      className="pointer-events-none fixed top-0 left-0 z-40 rounded-full bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-500 blur-[100px] transition-opacity duration-700 opacity-0 will-change-transform hidden md:block mix-blend-screen dark:mix-blend-lighten"
       style={{
-        width: "260px",
-        height: "260px",
+        width: "400px",
+        height: "400px",
       }}
     />
   );

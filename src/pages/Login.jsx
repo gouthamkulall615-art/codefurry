@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   PiArrowRight,
+  PiArrowLeft,
   PiPulse,
   PiWarningCircle,
   PiCheckCircle,
@@ -81,14 +82,24 @@ export default function Login() {
     <div className="flex min-h-dvh flex-col bg-paper-50 dark:bg-ink-950 transition-colors duration-300">
       {/* ── Top Header ── */}
       <header className="flex items-center justify-between px-6 py-5 sm:px-10">
-        <Link to="/" className="flex items-center gap-2.5 text-ink-900 dark:text-paper-50 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink-900 dark:bg-ink-800 border border-slate-200/20 dark:border-white/10 text-marigold-500 shadow-sm transition-transform group-hover:scale-105">
-            <PiPulse className="text-xl" />
-          </div>
-          <span className="text-xl font-semibold tracking-tight text-ink-900 dark:text-paper-50">
-            Nivesh
-          </span>
-        </Link>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-1.5 rounded-full border border-slate-200 px-4 py-2 text-xs font-medium text-ink-900 transition-colors hover:bg-paper-100 dark:border-ink-600 dark:text-paper-50 dark:hover:bg-ink-700"
+          >
+            <PiArrowLeft className="text-sm" />
+            Back
+          </button>
+          <Link to="/" className="flex items-center gap-2.5 text-ink-900 dark:text-paper-50 group hidden sm:flex">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink-900 dark:bg-ink-800 border border-slate-200/20 dark:border-white/10 text-marigold-500 shadow-sm transition-transform group-hover:scale-105">
+              <PiPulse className="text-xl" />
+            </div>
+            <span className="text-xl font-semibold tracking-tight text-ink-900 dark:text-paper-50">
+              Nivesh
+            </span>
+          </Link>
+        </div>
         <ThemeToggle className="border border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-ink-900 dark:hover:text-paper-50 hover:bg-paper-100 dark:hover:bg-ink-800" />
       </header>
 

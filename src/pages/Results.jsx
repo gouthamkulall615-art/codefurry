@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useCallback } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   PiTrendUp,
+  PiArrowLeft,
   PiShieldCheck,
   PiSparkle,
   PiArrowCounterClockwise,
@@ -35,6 +36,7 @@ import {
   formatINR,
 } from "../lib/sipCalculator";
 import { runMonteCarloSimulation } from "../lib/monteCarloSimulator";
+import { generateNarrative } from "../lib/gemini";
 import { calculatePlanAlternatives } from "../lib/planOptimizer";
 
 /**
@@ -134,6 +136,10 @@ export default function Results() {
   const [previewLever, setPreviewLever] = useState(null);
   const [appliedFeedback, setAppliedFeedback] = useState("");
 
+  const [aiNarrative, setAiNarrative] = useState("");
+  const [aiLanguage, setAiLanguage] = useState("English");
+  const [aiLoading, setAiLoading] = useState(false);
+
   // 1. Manage active plan in state so "Apply this change" works seamlessly
   const [answers, setAnswers] = useState(() => {
     if (location.state && Object.keys(location.state).length > 0) {
@@ -188,6 +194,32 @@ export default function Results() {
       ? (requiredSipBest || answers.monthlyAmount || 5000)
       : (answers.monthlyAmount || 5000);
   }, [answers, isReverse, requiredSipBest]);
+
+  useEffect(() => {
+    if (!answers) return;
+    
+    let isMounted = true;
+    const fetchAI = async () => {
+      setAiLoading(true);
+      const dataForAI = {
+        ...answers,
+        monthlyAmount: effectiveMonthly,
+        bestCorpus: bestFinal,
+        downCorpus: downsideFinal
+      };
+      const text = await generateNarrative(dataForAI, aiLanguage);
+      if (isMounted) {
+        setAiNarrative(text);
+        setAiLoading(false);
+      }
+    };
+    
+    fetchAI();
+    
+    return () => {
+      isMounted = false;
+    };
+  }, [answers, aiLanguage, effectiveMonthly, bestFinal, downsideFinal]);
 
   // Derived return & volatility from risk profile
   const { meanReturn, volatility } = useMemo(() => {
@@ -330,15 +362,31 @@ export default function Results() {
     <div className="min-h-dvh bg-paper-50 dark:bg-ink-900 transition-colors">
       {/* ── Top bar ── */}
       <header className="flex items-center justify-between px-6 py-5 sm:px-10">
-        <Link to="/" className="flex items-center gap-2.5 text-ink-900 dark:text-paper-50">
-          <PiPulse className="text-2xl text-marigold-500" />
-          <span className="text-xl font-semibold tracking-tight">
-            Nivesh
-          </span>
-        </Link>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-1.5 rounded-full border border-slate-200 px-4 py-2 text-xs font-medium text-ink-900 transition-colors hover:bg-paper-100 dark:border-ink-600 dark:text-paper-50 dark:hover:bg-ink-700 print:hidden"
+          >
+            <PiArrowLeft className="text-sm" />
+            Back
+          </button>
+          <Link to="/" className="flex items-center gap-2.5 text-ink-900 dark:text-paper-50 print:hidden">
+            <PiPulse className="text-2xl text-marigold-500" />
+            <span className="text-xl font-semibold tracking-tight">
+              Nivesh
+            </span>
+          </Link>
+        </div>
 
         <div className="flex items-center gap-2">
-          <ThemeToggle className="border border-slate-200 text-slate-500 hover:text-ink-900 hover:bg-paper-100 dark:border-ink-600 dark:text-paper-50/60 dark:hover:text-paper-50 dark:hover:bg-ink-700" />
+          <button
+            onClick={() => window.print()}
+            className="flex items-center gap-2 rounded-full bg-ink-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-ink-800 dark:bg-white dark:text-ink-900 dark:hover:bg-paper-100 print:hidden"
+          >
+            Export PDF
+          </button>
+          <ThemeToggle className="border border-slate-200 text-slate-500 hover:text-ink-900 hover:bg-paper-100 dark:border-ink-600 dark:text-paper-50/60 dark:hover:text-paper-50 dark:hover:bg-ink-700 print:hidden" />
         </div>
       </header>
 
@@ -802,18 +850,51 @@ export default function Results() {
           )}
         </div>
 
-        {/* ── "Nivesh says" card ── */}
+        {/* ── "Nivesh says" card (AI Narrative) ── */}
         <div
           className="animate-slide-up mt-8 rounded-2xl border-l-4 border-marigold-500 bg-paper-100 p-6 shadow-card dark:bg-ink-700 dark:shadow-card-dark"
           style={{ animationDelay: "450ms" }}
         >
-          <div className="flex items-center gap-2 text-marigold-600">
-            <PiSparkle className="text-lg" />
-            <span className="text-xs font-semibold uppercase tracking-wider">Nivesh says</span>
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2 text-marigold-600">
+              <PiSparkle className="text-lg" />
+              <span className="text-xs font-semibold uppercase tracking-wider">Nivesh says (AI Analysis)</span>
+            </div>
+            
+            <div className="flex items-center bg-white dark:bg-ink-800 rounded-lg p-1 border border-slate-200 dark:border-ink-600 print:hidden">
+              <button
+                onClick={() => setAiLanguage("English")}
+                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                  aiLanguage === "English" 
+                    ? "bg-marigold-100 text-marigold-700 dark:bg-marigold-500/20 dark:text-marigold-400" 
+                    : "text-slate-500 hover:text-ink-900 dark:text-slate-400 dark:hover:text-paper-50"
+                }`}
+              >
+                EN
+              </button>
+              <button
+                onClick={() => setAiLanguage("Hindi")}
+                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                  aiLanguage === "Hindi" 
+                    ? "bg-marigold-100 text-marigold-700 dark:bg-marigold-500/20 dark:text-marigold-400" 
+                    : "text-slate-500 hover:text-ink-900 dark:text-slate-400 dark:hover:text-paper-50"
+                }`}
+              >
+                HI
+              </button>
+            </div>
           </div>
-          <p className="animate-fade-in mt-3 text-base leading-relaxed font-normal text-ink-800 md:text-lg dark:text-paper-100/80">
-            &ldquo;{chartView === "fan" ? fanNarrative : simpleNarrative}&rdquo;
-          </p>
+          
+          <div className="animate-fade-in mt-3 text-base leading-relaxed font-normal text-ink-800 md:text-lg dark:text-paper-100/80 min-h-[80px]">
+            {aiLoading ? (
+              <div className="flex items-center gap-3 text-slate-500 dark:text-slate-400 text-sm h-full pt-4">
+                <div className="h-4 w-4 rounded-full border-2 border-marigold-500 border-t-transparent animate-spin"></div>
+                Analyzing your risk and projections...
+              </div>
+            ) : (
+              <p>&ldquo;{aiNarrative || (chartView === "fan" ? fanNarrative : simpleNarrative)}&rdquo;</p>
+            )}
+          </div>
         </div>
 
         {/* ════════════════════════════════════════════════
@@ -821,7 +902,7 @@ export default function Results() {
             ════════════════════════════════════════════════ */}
         {alternatives && (
           <section
-            className="animate-slide-up mt-12 rounded-3xl bg-paper-100/70 p-6 shadow-card dark:bg-ink-800/80 dark:shadow-card-dark sm:p-8 border border-slate-200/80 dark:border-ink-600/80"
+            className="animate-slide-up mt-12 rounded-3xl bg-paper-100/70 p-6 shadow-card dark:bg-ink-800/80 dark:shadow-card-dark sm:p-8 border border-slate-200/80 dark:border-ink-600/80 print:hidden"
             style={{ animationDelay: "500ms" }}
           >
             {/* Section Header */}
