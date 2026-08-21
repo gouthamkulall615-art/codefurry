@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────
+   Dark-mode variant — class-based (.dark on <html>)
+   ───────────────────────────────────────────────────── */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─────────────────────────────────────────────────────
+   Nivesh Design System — Tailwind v4 Theme
+   Follows design.md §1 Design Tokens exactly.
+   ───────────────────────────────────────────────────── */
+
+@theme {
+  /* ── Typography (§1.2) ── */
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* ── Color Palette (§1.1) ── */
+  --color-ink-900: #12162C;
+  --color-ink-700: #2A2F4C;
+  --color-ink-600: #363B5C;
+
+  --color-paper-50: #F7F5F0;
+  --color-paper-100: #EFEBE2;
+
+  --color-marigold-500: #E8A33D;
+  --color-marigold-600: #CE8A26;
+
+  --color-banyan-600: #2F6F5E;
+  --color-kumkum-500: #C1503F;
+
+  --color-slate-200: #E2E1DC;
+  --color-slate-500: #6B7280;
+
+  /* ── Shadows (§1.3) ── */
+  --shadow-card: 0 8px 30px rgba(18, 22, 44, 0.08);
+  --shadow-card-dark: 0 8px 30px rgba(0, 0, 0, 0.25);
+
+  /* ── Animations (§5) ── */
+  --animate-slide-in: slide-in 220ms ease-out;
+  --animate-fade-in: fade-in 300ms ease-out;
+  --animate-slide-up: slide-up 350ms ease-out both;
+}
+
+/* ─────────────────────────────────────────────────────
+   Keyframes
+   ───────────────────────────────────────────────────── */
+
+@keyframes pulse-draw {
+  from { stroke-dashoffset: 600; }
+  to   { stroke-dashoffset: 0; }
+}
+
+@keyframes pulse-loop {
+  0%, 100% { stroke-dashoffset: 600; }
+  50%      { stroke-dashoffset: 0; }
+}
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────────────────────────────────────────────
+   Base Styles
+   Rule: No pure #000 or #FFF anywhere (§6 checklist).
+   ───────────────────────────────────────────────────── */
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-paper-50);
+  color: var(--color-ink-900);
+  min-height: 100dvh;
+  margin: 0;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Dark-mode body overrides */
+html.dark body {
+  background-color: var(--color-ink-900);
+  color: var(--color-paper-50);
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+/* Override default focus ring — always marigold (§4, §6) */
+*:focus-visible {
+  outline: 2px solid var(--color-marigold-500);
+  outline-offset: 2px;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}

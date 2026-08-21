@@ -1,0 +1,269 @@
+import { useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  PiArrowRight,
+  PiArrowLeft,
+  PiCheckCircle,
+  PiTrendDown,
+  PiPulse,
+} from "react-icons/pi";
+import { cn } from "../lib/utils";
+import PulseLine from "../components/PulseLine";
+import ThemeToggle from "../components/ThemeToggle";
+
+/* ─────────────────────────────────────────────────────
+   Question definitions — 6 steps (§3.2)
+   ───────────────────────────────────────────────────── */
+const STEPS = [
+  {
+    id: "goal",
+    type: "text",
+    question: "What's the one financial goal\nthis SIP is for?",
+    hint: 'Be specific — "buy a house" works better than "savings."',
+    placeholder: "e.g. Build a ₹25L house down-payment",
+  },
+  {
+    id: "monthly",
+    type: "select",
+    question: "How much can you set aside\nevery month?",
+    hint: "Pick the amount closest to what feels comfortable.",
+    options: ["₹500", "₹1,000", "₹2,500", "₹5,000", "₹10,000+"],
+  },
+  {
+    id: "horizon",
+    type: "select",
+    question: "How long can you leave this\nmoney untouched?",
+    hint: "The longer you stay, the more compounding works for you.",
+    options: ["1–3 years", "3–5 years", "5–10 years", "10+ years"],
+  },
+  {
+    id: "experience",
+    type: "select",
+    question: "Have you invested in mutual\nfunds before?",
+    hint: "There's no wrong answer — this helps us calibrate.",
+    options: ["Never", "Tried once or twice", "I invest regularly"],
+  },
+  {
+    id: "reaction",
+    type: "select",
+    question: "If your SIP dropped 20% in\n3 months, you would…",
+    hint: "Imagine this actually happening. Be honest.",
+    isGutCheck: true,
+    options: [
+      "Sell everything",
+      "Feel uneasy, but hold",
+      "Buy more at the dip",
+      "Not even check",
+    ],
+  },
+  {
+    id: "age",
+    type: "select",
+    question: "Which age bracket are you in?",
+    hint: "This helps estimate your investment runway.",
+    options: ["18–25", "26–35", "36–45", "46–55", "55+"],
+  },
+];
+
+const LOADING_MESSAGES = [
+  "Running the maths…",
+  "Thinking about your goal…",
+  "Checking the risk angles…",
+  "Almost there…",
+];
+
+/* ═══════════════════════════════════════════════════════
+   Questionnaire
+   ═══════════════════════════════════════════════════════ */
+export default function Questionnaire() {
+  const navigate = useNavigate();
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [loadingMsg, setLoadingMsg] = useState(0);
+
+  const total = STEPS.length;
+  const current = STEPS[step];
+  const currentAnswer = answers[current.id] ?? "";
+  const canAdvance =
+    current.type === "text" ? currentAnswer.trim().length > 0 : !!currentAnswer;
+
+  const handleSelect = useCallback(
+    (value) => setAnswers((a) => ({ ...a, [current.id]: value })),
+    [current.id]
+  );
+
+  const handleTextChange = useCallback(
+    (e) => setAnswers((a) => ({ ...a, [current.id]: e.target.value })),
+    [current.id]
+  );
+
+  const handleNext = useCallback(() => {
+    if (!canAdvance) return;
+    if (step < total - 1) {
+      setStep((s) => s + 1);
+    } else {
+      setLoading(true);
+      let msgIdx = 0;
+      const interval = setInterval(() => {
+        msgIdx = (msgIdx + 1) % LOADING_MESSAGES.length;
+        setLoadingMsg(msgIdx);
+      }, 1200);
+      setTimeout(() => {
+        clearInterval(interval);
+        navigate("/results");
+      }, 3600);
+    }
+  }, [canAdvance, step, total, navigate]);
+
+  const handleBack = useCallback(() => {
+    if (step > 0) setStep((s) => s - 1);
+  }, [step]);
+
+  /* ── Loading State (§3.3) ── */
+  if (loading) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-paper-50 px-6 dark:bg-ink-900 transition-colors">
+        <div className="w-full max-w-xs">
+          <PulseLine animate="loop" color="#E8A33D" />
+        </div>
+        <p
+          key={loadingMsg}
+          className="animate-fade-in mt-8 font-body text-base font-medium text-slate-500 dark:text-paper-100/60"
+        >
+          {LOADING_MESSAGES[loadingMsg]}
+        </p>
+      </div>
+    );
+  }
+
+  const gridCols =
+    current.options?.length === 3
+      ? "grid-cols-1 sm:grid-cols-3"
+      : current.options?.length === 5
+        ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-5"
+        : "grid-cols-2 md:grid-cols-4";
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-paper-50 dark:bg-ink-900 transition-colors">
+      {/* ── Top bar ── */}
+      <header className="flex items-center justify-between px-6 py-5 sm:px-10">
+        {step > 0 ? (
+          <button
+            type="button"
+            onClick={handleBack}
+            className="flex items-center gap-1.5 rounded-full border border-slate-200 px-4 py-2 text-xs font-medium text-ink-900 transition-colors hover:bg-paper-100 dark:border-ink-600 dark:text-paper-50 dark:hover:bg-ink-700"
+          >
+            <PiArrowLeft className="text-sm" />
+            Back
+          </button>
+        ) : (
+          <div />
+        )}
+
+        <div className="flex items-center gap-3">
+          <ThemeToggle className="border border-slate-200 text-slate-500 hover:text-ink-900 hover:bg-paper-100 dark:border-ink-600 dark:text-paper-50/60 dark:hover:text-paper-50 dark:hover:bg-ink-700" />
+          <div className="flex items-center gap-2 text-ink-900 dark:text-paper-50">
+            <PiPulse className="text-2xl text-marigold-500" />
+            <span className="font-display text-xl font-semibold tracking-tight">
+              Nivesh
+            </span>
+          </div>
+        </div>
+      </header>
+
+      {/* ── Main content ── */}
+      <section className="flex flex-1 flex-col items-center justify-center px-6 pb-16">
+        {/* Progress dots */}
+        <div className="mb-10 flex items-center gap-2">
+          {STEPS.map((_, i) => (
+            <span
+              key={i}
+              className={cn(
+                "h-2.5 w-2.5 rounded-full transition-colors duration-200",
+                i <= step ? "bg-marigold-500" : "bg-slate-200 dark:bg-ink-600"
+              )}
+            />
+          ))}
+          <span className="ml-3 font-body text-xs font-medium text-slate-500 dark:text-paper-100/50">
+            Step {step + 1} of {total}
+          </span>
+        </div>
+
+        {/* Question — animated */}
+        <div key={step} className="animate-slide-in w-full max-w-xl text-center">
+          {current.isGutCheck && (
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-kumkum-500/10">
+              <PiTrendDown className="text-2xl text-kumkum-500" />
+            </div>
+          )}
+
+          <h1 className="font-display text-2xl font-semibold leading-snug text-ink-900 sm:text-3xl whitespace-pre-line dark:text-paper-50">
+            {current.question}
+          </h1>
+          <p className="mt-3 font-body text-sm text-slate-500 dark:text-paper-100/50">
+            {current.hint}
+          </p>
+
+          {/* Text input */}
+          {current.type === "text" && (
+            <div className="mt-10">
+              <input
+                id={`q-${current.id}`}
+                type="text"
+                value={currentAnswer}
+                onChange={handleTextChange}
+                placeholder={current.placeholder}
+                autoFocus
+                className="w-full border-b-2 border-slate-200 bg-transparent pb-3 text-center font-body text-lg text-ink-900 placeholder:text-slate-500/50 transition-colors focus:border-marigold-500 focus:outline-none dark:border-ink-600 dark:text-paper-50 dark:placeholder:text-paper-100/30"
+              />
+            </div>
+          )}
+
+          {/* Selectable option cards */}
+          {current.type === "select" && (
+            <div className={cn("mx-auto mt-10 grid max-w-lg gap-3", gridCols)}>
+              {current.options.map((opt) => {
+                const isSelected = currentAnswer === opt;
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => handleSelect(opt)}
+                    className={cn(
+                      "relative flex items-center justify-center gap-2 rounded-2xl px-4 py-4 font-body text-sm font-medium transition-all duration-150",
+                      isSelected
+                        ? "border-2 border-marigold-500 bg-marigold-500/5 text-ink-900 dark:text-paper-50"
+                        : "border border-slate-200 bg-paper-50 text-ink-900 hover:bg-paper-100 dark:border-ink-600 dark:bg-ink-700 dark:text-paper-50 dark:hover:bg-ink-600"
+                    )}
+                  >
+                    {opt}
+                    {isSelected && (
+                      <PiCheckCircle className="absolute right-2.5 top-2.5 text-base text-marigold-500" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Next / Finish */}
+        <button
+          type="button"
+          onClick={handleNext}
+          disabled={!canAdvance}
+          className={cn(
+            "mt-12 inline-flex items-center gap-2 rounded-full px-8 py-3 font-body text-sm font-semibold transition-all",
+            canAdvance
+              ? "bg-marigold-500 text-ink-900 shadow-lg shadow-marigold-500/20 hover:bg-marigold-600"
+              : "cursor-not-allowed bg-slate-200 text-slate-500 dark:bg-ink-600 dark:text-paper-100/40"
+          )}
+        >
+          {step === total - 1 ? "See my results" : "Next"}
+          <PiArrowRight />
+        </button>
+      </section>
+    </div>
+  );
+}
