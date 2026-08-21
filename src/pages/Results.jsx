@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   PiTrendUp,
@@ -8,6 +8,13 @@ import {
   PiPulse,
   PiTarget,
   PiDiceFive,
+  PiInfo,
+  PiCheck,
+  PiSliders,
+  PiHourglass,
+  PiCoins,
+  PiLightning,
+  PiX,
 } from "react-icons/pi";
 import {
   ResponsiveContainer,
@@ -28,6 +35,7 @@ import {
   formatINR,
 } from "../lib/sipCalculator";
 import { runMonteCarloSimulation } from "../lib/monteCarloSimulator";
+import { calculatePlanAlternatives } from "../lib/planOptimizer";
 
 /**
  * Themed custom tooltip for deterministic 2-line chart
@@ -45,13 +53,13 @@ function SimpleTooltip({ active, payload, label }) {
         return (
           <div key={p.dataKey} className="flex items-center gap-2 py-0.5">
             <span
-              className="inline-block h-2 w-2 rounded-full"
+              className="inline-block h-2 w-2 rounded-full shrink-0"
               style={{ backgroundColor: color }}
             />
             <span className="text-slate-600 dark:text-paper-100/80">
               {isBest ? "Best case" : "Downside"}:
             </span>
-            <span className="font-bold text-ink-900 dark:text-paper-50">
+            <span className="font-bold text-ink-900 dark:text-paper-50 tabular-nums">
               {formatINR(p.value)}
             </span>
           </div>
@@ -77,29 +85,29 @@ function MonteCarloTooltip({ active, payload, label }) {
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-4 text-slate-600 dark:text-paper-100/80">
           <span>90th percentile:</span>
-          <span className="font-bold text-ink-900 dark:text-paper-50">
+          <span className="font-bold text-ink-900 dark:text-paper-50 tabular-nums">
             {formatINR(point.p90)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4 text-slate-600 dark:text-paper-100/80">
           <span>75th percentile:</span>
-          <span className="font-bold text-ink-900 dark:text-paper-50">
+          <span className="font-bold text-ink-900 dark:text-paper-50 tabular-nums">
             {formatINR(point.p75)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4 text-[#2F6F5E] dark:text-banyan-400 font-semibold py-0.5 border-y border-slate-200/50 dark:border-ink-600/50">
           <span>Median (50th):</span>
-          <span className="font-bold">{formatINR(point.p50)}</span>
+          <span className="font-bold tabular-nums">{formatINR(point.p50)}</span>
         </div>
         <div className="flex items-center justify-between gap-4 text-slate-600 dark:text-paper-100/80">
           <span>25th percentile:</span>
-          <span className="font-bold text-ink-900 dark:text-paper-50">
+          <span className="font-bold text-ink-900 dark:text-paper-50 tabular-nums">
             {formatINR(point.p25)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4 text-slate-600 dark:text-paper-100/80">
           <span>10th percentile:</span>
-          <span className="font-bold text-ink-900 dark:text-paper-50">
+          <span className="font-bold text-ink-900 dark:text-paper-50 tabular-nums">
             {formatINR(point.p10)}
           </span>
         </div>
@@ -110,7 +118,8 @@ function MonteCarloTooltip({ active, payload, label }) {
 
 /**
  * Results — the "aha moment" screen (§3.4).
- * Supports forward SIP projections, reverse goal planning, and Monte Carlo probability fan chart.
+ * Supports forward SIP projections, reverse goal planning, Monte Carlo probability fan chart,
+ * and "Fix My Plan" actionable scenario optimization.
  */
 export default function Results() {
   const location = useLocation();
@@ -121,8 +130,12 @@ export default function Results() {
   // Chart view mode: "simple" | "fan"
   const [chartView, setChartView] = useState("simple");
 
-  // 1. Read answers from location.state with localStorage fallback
-  const answers = useMemo(() => {
+  // Selected preview lever for "Fix My Plan": null | 'sip' | 'horizon' | 'target'
+  const [previewLever, setPreviewLever] = useState(null);
+  const [appliedFeedback, setAppliedFeedback] = useState("");
+
+  // 1. Manage active plan in state so "Apply this change" works seamlessly
+  const [answers, setAnswers] = useState(() => {
     if (location.state && Object.keys(location.state).length > 0) {
       return location.state;
     }
@@ -135,7 +148,7 @@ export default function Results() {
       console.error("Failed to parse stored answers", e);
     }
     return null;
-  }, [location.state]);
+  });
 
   // 2. Redirect to questionnaire if no answers exist
   useEffect(() => {
@@ -160,7 +173,7 @@ export default function Results() {
         bestFinal: 0,
         downsideFinal: 0,
         requiredSipBest: 0,
-        requiredSipDownside: 0,
+        requiredSipDownside,
       };
     }
     return isReverse
@@ -168,24 +181,32 @@ export default function Results() {
       : calculateSipProjection(answers);
   }, [answers, isReverse]);
 
+  // Derived effective monthly amount
+  const effectiveMonthly = useMemo(() => {
+    if (!answers) return 5000;
+    return isReverse
+      ? (requiredSipBest || answers.monthlyAmount || 5000)
+      : (answers.monthlyAmount || 5000);
+  }, [answers, isReverse, requiredSipBest]);
+
+  // Derived return & volatility from risk profile
+  const { meanReturn, volatility } = useMemo(() => {
+    let mean = 0.12;
+    let vol = 0.15;
+    if (answers?.riskProfile === "conservative") {
+      mean = 0.08;
+      vol = 0.08;
+    } else if (answers?.riskProfile === "aggressive") {
+      mean = 0.14;
+      vol = 0.20;
+    }
+    return { meanReturn: mean, volatility: vol };
+  }, [answers?.riskProfile]);
+
   // 4. Monte Carlo Simulation (memoized on questionnaire inputs)
   const monteCarloData = useMemo(() => {
     if (!answers) {
       return { points: [], finalValues: [], probabilityOfSuccess: null };
-    }
-
-    const effectiveMonthly = isReverse
-      ? (requiredSipBest || answers.monthlyAmount || 5000)
-      : (answers.monthlyAmount || 5000);
-
-    let meanReturn = 0.12;
-    let volatility = 0.15;
-    if (answers.riskProfile === "conservative") {
-      meanReturn = 0.08;
-      volatility = 0.08;
-    } else if (answers.riskProfile === "aggressive") {
-      meanReturn = 0.14;
-      volatility = 0.20;
     }
 
     return runMonteCarloSimulation({
@@ -196,14 +217,7 @@ export default function Results() {
       simulations: 1000,
       goalAmount: answers.goalAmount,
     });
-  }, [
-    answers?.monthlyAmount,
-    answers?.years,
-    answers?.riskProfile,
-    answers?.goalAmount,
-    isReverse,
-    requiredSipBest,
-  ]);
+  }, [answers, effectiveMonthly, meanReturn, volatility]);
 
   // Transform Monte Carlo points into stacked band widths for Recharts
   const fanChartData = useMemo(() => {
@@ -213,6 +227,63 @@ export default function Results() {
       band25_75: Math.max(0, p.p75 - p.p25),
     }));
   }, [monteCarloData.points]);
+
+  // 5. "Fix My Plan" Optimization Alternatives (memoized)
+  const alternatives = useMemo(() => {
+    if (!answers || !answers.goalAmount) return null;
+
+    return calculatePlanAlternatives({
+      monthlyAmount: effectiveMonthly,
+      years: answers.years || 5,
+      goalAmount: answers.goalAmount,
+      meanReturn,
+      volatility,
+      simulations: 1000,
+      currentProbability: monteCarloData.probabilityOfSuccess,
+    });
+  }, [answers, effectiveMonthly, meanReturn, volatility, monteCarloData.probabilityOfSuccess]);
+
+  // Handler to apply a suggested change to the active plan
+  const handleApplyChange = useCallback(
+    (leverType) => {
+      if (!alternatives || !answers) return;
+
+      let updated = { ...answers };
+      let feedbackText = "";
+
+      if (leverType === "sip") {
+        const newSip = alternatives.increaseSip.newValue;
+        updated.monthlyAmount = newSip;
+        if (updated.mode === "reverse") {
+          updated.mode = "forward";
+        }
+        feedbackText = `Monthly SIP updated to ${formatINR(newSip)}/mo!`;
+      } else if (leverType === "horizon") {
+        const newYears = alternatives.extendHorizon.newValue;
+        updated.years = newYears;
+        feedbackText = `Horizon extended to ${newYears} years!`;
+      } else if (leverType === "target") {
+        const newGoal = alternatives.reduceTarget.newValue;
+        updated.goalAmount = newGoal;
+        feedbackText = `Target adjusted to ${formatINR(newGoal)}!`;
+      }
+
+      try {
+        localStorage.setItem("nivesh_sip_answers", JSON.stringify(updated));
+      } catch (e) {
+        console.error("Failed to persist updated plan", e);
+      }
+
+      setAnswers(updated);
+      setPreviewLever(null);
+      setAppliedFeedback(feedbackText);
+
+      setTimeout(() => {
+        setAppliedFeedback("");
+      }, 4000);
+    },
+    [alternatives, answers]
+  );
 
   if (!answers) {
     return null;
@@ -237,7 +308,7 @@ export default function Results() {
 
   const fanNarrative = `Across 1,000 simulated market cycles, the median outcome yields ${formatINR(
     fanFinalMedian
-  )} by ${targetYear}. There is an estimated ${probPercent}% statistical probability of reaching your ${formatINR(
+  )} by ${targetYear}. Under these simulation assumptions, an estimated ${probPercent}% of scenarios reached your ${formatINR(
     answers.goalAmount
   )} target.`;
 
@@ -245,6 +316,15 @@ export default function Results() {
   const gridColor = isDark ? "rgba(239,235,226,0.08)" : "#E2E1DC";
   const axisTextColor = isDark ? "rgba(239,235,226,0.45)" : "#6B7280";
   const dotStroke = isDark ? "#2A2F4C" : "#EFEBE2";
+
+  // Selected lever details for the preview modal
+  const activePreviewData = previewLever
+    ? previewLever === "sip"
+      ? alternatives?.increaseSip
+      : previewLever === "horizon"
+        ? alternatives?.extendHorizon
+        : alternatives?.reduceTarget
+    : null;
 
   return (
     <div className="min-h-dvh bg-paper-50 dark:bg-ink-900 transition-colors">
@@ -262,8 +342,16 @@ export default function Results() {
         </div>
       </header>
 
+      {/* ── Floating Applied Toast Feedback ── */}
+      {appliedFeedback && (
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-banyan-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xl animate-slide-up">
+          <PiCheck className="text-base" />
+          <span>{appliedFeedback}</span>
+        </div>
+      )}
+
       {/* ── Content ── */}
-      <main className="mx-auto max-w-3xl px-6 pb-16 pt-4 sm:px-10">
+      <main className="mx-auto max-w-3xl px-4 pb-16 pt-4 sm:px-8">
         <h1 className="font-display text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl dark:text-paper-50">
           {isReverse ? "Target Goal Plan, calculated" : "Your SIP, honestly assessed"}
         </h1>
@@ -274,23 +362,26 @@ export default function Results() {
         </p>
 
         {/* ── Stat Chips ── */}
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
           {/* Best case / Good Market Chip */}
           <div
-            className="animate-slide-up flex items-start gap-4 rounded-2xl bg-paper-100 p-5 shadow-card dark:bg-ink-700 dark:shadow-card-dark sm:p-6"
+            className="animate-slide-up flex items-start gap-3.5 rounded-2xl bg-paper-100 p-4.5 sm:p-5 shadow-card dark:bg-ink-700 dark:shadow-card-dark min-w-0"
             style={{ animationDelay: "100ms" }}
           >
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-banyan-600/10 text-banyan-600">
-              <PiTrendUp className="text-xl" />
+              <PiTrendUp className="text-xl shrink-0" />
             </div>
-            <div>
-              <p className="font-body text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-paper-100/50">
+            <div className="min-w-0 flex-1">
+              <p className="font-body text-xs font-semibold uppercase tracking-wider text-slate-500 truncate dark:text-paper-100/50">
                 {isReverse ? "In a good market" : "Best case"}
               </p>
-              <p className="mt-1 font-mono text-2xl font-medium text-ink-900 sm:text-3xl dark:text-paper-50">
+              <p
+                className="mt-1 font-mono text-xl sm:text-[clamp(1.15rem,1.8vw,1.5rem)] font-bold text-ink-900 dark:text-paper-50 tabular-nums tracking-tight truncate leading-tight"
+                title={isReverse ? `${formatINR(requiredSipBest)}/mo` : formatINR(bestFinal)}
+              >
                 {isReverse ? `${formatINR(requiredSipBest)}/mo` : formatINR(bestFinal)}
               </p>
-              <p className="mt-0.5 font-body text-xs text-slate-500 dark:text-paper-100/50">
+              <p className="mt-1 font-body text-xs text-slate-500 truncate dark:text-paper-100/50">
                 {isReverse ? `at ${Math.round(answers.bestRate * 100)}% return` : `by ${targetYear}`}
               </p>
             </div>
@@ -298,20 +389,23 @@ export default function Results() {
 
           {/* Downside / Bad Market Chip */}
           <div
-            className="animate-slide-up flex items-start gap-4 rounded-2xl bg-paper-100 p-5 shadow-card dark:bg-ink-700 dark:shadow-card-dark sm:p-6"
+            className="animate-slide-up flex items-start gap-3.5 rounded-2xl bg-paper-100 p-4.5 sm:p-5 shadow-card dark:bg-ink-700 dark:shadow-card-dark min-w-0"
             style={{ animationDelay: "200ms" }}
           >
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-kumkum-500/10 text-kumkum-500">
-              <PiShieldCheck className="text-xl" />
+              <PiShieldCheck className="text-xl shrink-0" />
             </div>
-            <div>
-              <p className="font-body text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-paper-100/50">
+            <div className="min-w-0 flex-1">
+              <p className="font-body text-xs font-semibold uppercase tracking-wider text-slate-500 truncate dark:text-paper-100/50">
                 {isReverse ? "Even in bad years" : "Even in bad years"}
               </p>
-              <p className="mt-1 font-mono text-2xl font-medium text-ink-900 sm:text-3xl dark:text-paper-50">
+              <p
+                className="mt-1 font-mono text-xl sm:text-[clamp(1.15rem,1.8vw,1.5rem)] font-bold text-ink-900 dark:text-paper-50 tabular-nums tracking-tight truncate leading-tight"
+                title={isReverse ? `${formatINR(requiredSipDownside)}/mo` : formatINR(downsideFinal)}
+              >
                 {isReverse ? `${formatINR(requiredSipDownside)}/mo` : formatINR(downsideFinal)}
               </p>
-              <p className="mt-0.5 font-body text-xs text-slate-500 dark:text-paper-100/50">
+              <p className="mt-1 font-body text-xs text-slate-500 truncate dark:text-paper-100/50">
                 {isReverse ? `at ${Math.round(answers.downsideRate * 100)}% return` : "plan still holds up"}
               </p>
             </div>
@@ -319,22 +413,25 @@ export default function Results() {
 
           {/* Target Goal Chip */}
           <div
-            className="animate-slide-up flex items-start gap-4 rounded-2xl bg-paper-100 p-5 shadow-card dark:bg-ink-700 dark:shadow-card-dark sm:p-6"
+            className="animate-slide-up flex items-start gap-3.5 rounded-2xl bg-paper-100 p-4.5 sm:p-5 shadow-card dark:bg-ink-700 dark:shadow-card-dark min-w-0"
             style={{ animationDelay: "300ms" }}
           >
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-marigold-500/10 text-marigold-600">
-              <PiTarget className="text-xl" />
+              <PiTarget className="text-xl shrink-0" />
             </div>
-            <div>
-              <p className="font-body text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-paper-100/50">
+            <div className="min-w-0 flex-1">
+              <p className="font-body text-xs font-semibold uppercase tracking-wider text-slate-500 truncate dark:text-paper-100/50">
                 {isReverse ? "Target Goal" : "Your target"}
               </p>
-              <p className="mt-1 font-mono text-2xl font-medium text-ink-900 sm:text-3xl dark:text-paper-50">
+              <p
+                className="mt-1 font-mono text-xl sm:text-[clamp(1.15rem,1.8vw,1.5rem)] font-bold text-ink-900 dark:text-paper-50 tabular-nums tracking-tight truncate leading-tight"
+                title={formatINR(answers.goalAmount)}
+              >
                 {formatINR(answers.goalAmount)}
               </p>
               <p
-                className="mt-0.5 font-body text-xs text-slate-500 truncate max-w-[140px] dark:text-paper-100/50"
-                title={isReverse ? `${answers.years} years • ${answers.goalLabel}` : answers.goalLabel}
+                className="mt-1 font-body text-xs text-slate-500 truncate dark:text-paper-100/50"
+                title={isReverse ? `${answers.years} yrs • ${answers.goalLabel}` : answers.goalLabel}
               >
                 {isReverse ? `in ${answers.years} yrs (${answers.goalLabel})` : answers.goalLabel}
               </p>
@@ -342,32 +439,54 @@ export default function Results() {
           </div>
         </div>
 
-        {/* ── Probability of Success Callout (prominent in Fan mode) ── */}
+        {/* ── Probability of Success Callout ── */}
         {monteCarloData.probabilityOfSuccess !== null && (
           <div
-            className="animate-slide-up mt-6 rounded-2xl bg-paper-100 p-5 shadow-card dark:bg-ink-700 dark:shadow-card-dark sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 border border-banyan-600/20"
+            className="animate-slide-up mt-6 rounded-2xl bg-paper-100 p-5 shadow-card dark:bg-ink-700 dark:shadow-card-dark sm:p-6 border border-banyan-600/20"
             style={{ animationDelay: "350ms" }}
           >
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-banyan-600/10 text-banyan-600">
-                <PiDiceFive className="text-2xl" />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3.5 min-w-0">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-banyan-600/10 text-banyan-600">
+                  <PiDiceFive className="text-2xl shrink-0" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="font-body text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-paper-100/50">
+                      Estimated Goal Probability
+                    </h3>
+
+                    {/* Information tooltip */}
+                    <div className="relative inline-flex items-center group">
+                      <button
+                        type="button"
+                        aria-label="Simulation methodology information"
+                        className="inline-flex items-center gap-1 rounded-full bg-paper-50 dark:bg-ink-800 px-2 py-0.5 text-[10px] font-medium text-slate-500 hover:text-ink-900 dark:text-paper-100/60 dark:hover:text-paper-50 border border-slate-200 dark:border-ink-600 transition-colors focus:outline-none focus:ring-1 focus:ring-marigold-500"
+                      >
+                        <PiInfo className="text-xs" />
+                        <span>Simulation-based</span>
+                      </button>
+
+                      <div className="pointer-events-none absolute left-0 top-full mt-1.5 z-20 w-64 rounded-xl border border-slate-200 bg-paper-50 p-3 text-xs font-normal leading-relaxed text-ink-700 opacity-0 shadow-lg transition-all group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto dark:border-ink-600 dark:bg-ink-800 dark:text-paper-100/80">
+                        This estimate is based on simulated annual returns using the selected return and volatility assumptions. Actual market outcomes can differ.
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="mt-1 text-xs text-slate-500 dark:text-paper-100/50">
+                    Based on 1,000 simulated market scenarios
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="font-body text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-paper-100/50">
-                  Chance of hitting your goal ({formatINR(answers.goalAmount)})
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-paper-100/50">
-                  Based on 1,000 randomized market return simulations
-                </p>
+
+              <div className="flex items-baseline gap-2 sm:text-right self-end sm:self-center shrink-0">
+                <span className="font-mono text-3xl sm:text-4xl font-bold text-banyan-600 dark:text-banyan-400 tabular-nums">
+                  {probPercent}%
+                </span>
+                <span className="text-xs font-medium text-slate-500 dark:text-paper-100/50">
+                  estimated probability
+                </span>
               </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-3xl font-bold text-banyan-600 dark:text-banyan-400 sm:text-4xl">
-                {probPercent}%
-              </span>
-              <span className="text-xs font-medium text-slate-500 dark:text-paper-100/50">
-                probability
-              </span>
             </div>
           </div>
         )}
@@ -394,7 +513,7 @@ export default function Results() {
                   ? "Distribution of outcomes across 1,000 market paths"
                   : isReverse
                     ? `Projection to reach ${formatINR(answers.goalAmount)} in ${answers.years} yrs`
-                    : `Monthly SIP of ${formatINR(answers.monthlyAmount)} over ${answers.years} years`}
+                    : `Monthly SIP of ${formatINR(effectiveMonthly)} over ${answers.years} years`}
               </p>
             </div>
 
@@ -677,8 +796,8 @@ export default function Results() {
 
           {/* Fan Chart Explanatory Note */}
           {chartView === "fan" && (
-            <p className="mt-3 text-xs text-slate-500 dark:text-paper-100/50">
-              * The shaded area shows the range of likely outcomes. The darker band covers 50% of simulations; the lighter band covers 80%.
+            <p className="mt-3 text-xs text-slate-500 dark:text-paper-100/50 leading-relaxed">
+              * The shaded fan chart shows the range of simulated portfolio values over time (P10–P90). The goal probability is calculated separately as the percentage of simulations that reached your target corpus.
             </p>
           )}
         </div>
@@ -686,7 +805,7 @@ export default function Results() {
         {/* ── "Nivesh says" card ── */}
         <div
           className="animate-slide-up mt-8 rounded-2xl border-l-4 border-marigold-500 bg-paper-100 p-6 shadow-card dark:bg-ink-700 dark:shadow-card-dark"
-          style={{ animationDelay: "600ms" }}
+          style={{ animationDelay: "450ms" }}
         >
           <div className="flex items-center gap-2 text-marigold-600">
             <PiSparkle className="text-lg" />
@@ -697,10 +816,326 @@ export default function Results() {
           </p>
         </div>
 
+        {/* ════════════════════════════════════════════════
+            FEATURE: "FIX MY PLAN" — ACTIONABLE OPTIMIZATION
+            ════════════════════════════════════════════════ */}
+        {alternatives && (
+          <section
+            className="animate-slide-up mt-12 rounded-3xl bg-paper-100/70 p-6 shadow-card dark:bg-ink-800/80 dark:shadow-card-dark sm:p-8 border border-slate-200/80 dark:border-ink-600/80"
+            style={{ animationDelay: "500ms" }}
+          >
+            {/* Section Header */}
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-marigold-500/10 text-marigold-600 dark:bg-marigold-500/20">
+                <PiSliders className="text-xl" />
+              </div>
+              <div>
+                <h2 className="font-display text-xl font-bold tracking-tight text-ink-900 dark:text-paper-50 sm:text-2xl">
+                  Fix My Plan
+                </h2>
+                <p className="mt-0.5 font-body text-xs text-slate-500 dark:text-paper-100/60 sm:text-sm">
+                  {alternatives.current.status === "resilient"
+                    ? "Your plan already looks resilient. Here are a few ways to strengthen it further."
+                    : alternatives.current.status === "needs_boost"
+                      ? "Your current plan may struggle to reach the target under simulated assumptions. Here are three ways to improve it."
+                      : "Your plan can be strengthened. Here is what happens if you change one lever."}
+                </p>
+              </div>
+            </div>
+
+            {/* Current Plan Mini-Summary */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper-50 p-4 dark:bg-ink-700 border border-slate-200 dark:border-ink-600">
+              <div className="text-xs text-slate-600 dark:text-paper-100/80">
+                <span className="font-semibold text-ink-900 dark:text-paper-50">Current plan:</span>{" "}
+                <span className="font-mono">{formatINR(effectiveMonthly)}/mo</span> ·{" "}
+                <span className="font-mono">{answers.years} years</span> ·{" "}
+                <span className="font-mono">{formatINR(answers.goalAmount)} goal</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-xs font-mono">
+                <span className="text-slate-500 dark:text-paper-100/50">Estimated probability:</span>
+                <span className="font-bold text-ink-900 dark:text-paper-50">{probPercent}%</span>
+              </div>
+            </div>
+
+            {/* Three Actionable Fix Cards */}
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {/* Card 1: Increase SIP */}
+              <div
+                className={cn(
+                  "relative flex flex-col justify-between rounded-2xl bg-paper-50 p-5 dark:bg-ink-700 border transition-all duration-200 min-w-0 shadow-sm",
+                  alternatives.recommendedId === "sip"
+                    ? "border-marigold-500 shadow-marigold-500/10 dark:border-marigold-500"
+                    : "border-slate-200 dark:border-ink-600 hover:border-slate-300 dark:hover:border-ink-500"
+                )}
+              >
+                {alternatives.recommendedId === "sip" && (
+                  <div className="absolute -top-2.5 right-4 rounded-full bg-marigold-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-900 shadow-sm">
+                    Recommended
+                  </div>
+                )}
+
+                <div>
+                  <div className="flex items-center gap-2 text-ink-900 dark:text-paper-50 font-semibold text-sm">
+                    <PiCoins className="text-base text-banyan-600 dark:text-banyan-400" />
+                    <span>Increase your SIP</span>
+                  </div>
+
+                  {/* Value change */}
+                  <div className="mt-3 flex items-baseline gap-1.5 font-mono text-sm font-bold text-ink-900 dark:text-paper-50 tabular-nums">
+                    <span className="text-slate-400 line-through text-xs font-normal">
+                      {formatINR(alternatives.increaseSip.originalValue)}
+                    </span>
+                    <span>→</span>
+                    <span className="text-banyan-600 dark:text-banyan-400 text-base">
+                      {formatINR(alternatives.increaseSip.newValue)}/mo
+                    </span>
+                  </div>
+
+                  {/* Probability change */}
+                  <div className="mt-3 pt-3 border-t border-slate-200/60 dark:border-ink-600/60">
+                    <p className="text-[11px] font-medium text-slate-500 dark:text-paper-100/50 uppercase tracking-wide">
+                      Estimated probability
+                    </p>
+                    <div className="mt-0.5 flex items-baseline gap-2 font-mono tabular-nums">
+                      <span className="text-sm font-semibold text-ink-900 dark:text-paper-50">
+                        {probPercent}% → {Math.round(alternatives.increaseSip.probability * 100)}%
+                      </span>
+                    </div>
+                    <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-banyan-600/10 px-2 py-0.5 text-[11px] font-semibold text-banyan-600 dark:text-banyan-400">
+                      <span>+{alternatives.increaseSip.diffPoints} percentage points</span>
+                    </div>
+                  </div>
+
+                  {/* Why explanation */}
+                  <p className="mt-3 text-xs text-slate-500 dark:text-paper-100/60 leading-relaxed">
+                    {alternatives.increaseSip.explanation}
+                  </p>
+                </div>
+
+                <div className="mt-5">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewLever("sip")}
+                    className="w-full rounded-xl border border-slate-200 bg-paper-100 py-2 text-xs font-semibold text-ink-900 transition-colors hover:bg-slate-200 dark:border-ink-600 dark:bg-ink-800 dark:text-paper-50 dark:hover:bg-ink-600"
+                  >
+                    Try this
+                  </button>
+                </div>
+              </div>
+
+              {/* Card 2: Extend Horizon */}
+              <div
+                className={cn(
+                  "relative flex flex-col justify-between rounded-2xl bg-paper-50 p-5 dark:bg-ink-700 border transition-all duration-200 min-w-0 shadow-sm",
+                  alternatives.recommendedId === "horizon"
+                    ? "border-marigold-500 shadow-marigold-500/10 dark:border-marigold-500"
+                    : "border-slate-200 dark:border-ink-600 hover:border-slate-300 dark:hover:border-ink-500"
+                )}
+              >
+                {alternatives.recommendedId === "horizon" && (
+                  <div className="absolute -top-2.5 right-4 rounded-full bg-marigold-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-900 shadow-sm">
+                    Recommended
+                  </div>
+                )}
+
+                <div>
+                  <div className="flex items-center gap-2 text-ink-900 dark:text-paper-50 font-semibold text-sm">
+                    <PiHourglass className="text-base text-marigold-600" />
+                    <span>Extend your horizon</span>
+                  </div>
+
+                  {/* Value change */}
+                  <div className="mt-3 flex items-baseline gap-1.5 font-mono text-sm font-bold text-ink-900 dark:text-paper-50 tabular-nums">
+                    <span className="text-slate-400 line-through text-xs font-normal">
+                      {alternatives.extendHorizon.originalValue} yrs
+                    </span>
+                    <span>→</span>
+                    <span className="text-marigold-600 text-base">
+                      {alternatives.extendHorizon.newValue} years
+                    </span>
+                  </div>
+
+                  {/* Probability change */}
+                  <div className="mt-3 pt-3 border-t border-slate-200/60 dark:border-ink-600/60">
+                    <p className="text-[11px] font-medium text-slate-500 dark:text-paper-100/50 uppercase tracking-wide">
+                      Estimated probability
+                    </p>
+                    <div className="mt-0.5 flex items-baseline gap-2 font-mono tabular-nums">
+                      <span className="text-sm font-semibold text-ink-900 dark:text-paper-50">
+                        {probPercent}% → {Math.round(alternatives.extendHorizon.probability * 100)}%
+                      </span>
+                    </div>
+                    <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-banyan-600/10 px-2 py-0.5 text-[11px] font-semibold text-banyan-600 dark:text-banyan-400">
+                      <span>+{alternatives.extendHorizon.diffPoints} percentage points</span>
+                    </div>
+                  </div>
+
+                  {/* Why explanation */}
+                  <p className="mt-3 text-xs text-slate-500 dark:text-paper-100/60 leading-relaxed">
+                    {alternatives.extendHorizon.explanation}
+                  </p>
+                </div>
+
+                <div className="mt-5">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewLever("horizon")}
+                    className="w-full rounded-xl border border-slate-200 bg-paper-100 py-2 text-xs font-semibold text-ink-900 transition-colors hover:bg-slate-200 dark:border-ink-600 dark:bg-ink-800 dark:text-paper-50 dark:hover:bg-ink-600"
+                  >
+                    Try this
+                  </button>
+                </div>
+              </div>
+
+              {/* Card 3: Reduce Target */}
+              <div
+                className={cn(
+                  "relative flex flex-col justify-between rounded-2xl bg-paper-50 p-5 dark:bg-ink-700 border transition-all duration-200 min-w-0 shadow-sm",
+                  alternatives.recommendedId === "target"
+                    ? "border-marigold-500 shadow-marigold-500/10 dark:border-marigold-500"
+                    : "border-slate-200 dark:border-ink-600 hover:border-slate-300 dark:hover:border-ink-500"
+                )}
+              >
+                {alternatives.recommendedId === "target" && (
+                  <div className="absolute -top-2.5 right-4 rounded-full bg-marigold-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-900 shadow-sm">
+                    Recommended
+                  </div>
+                )}
+
+                <div>
+                  <div className="flex items-center gap-2 text-ink-900 dark:text-paper-50 font-semibold text-sm">
+                    <PiTarget className="text-base text-ink-700 dark:text-paper-200" />
+                    <span>Reduce your target</span>
+                  </div>
+
+                  {/* Value change */}
+                  <div className="mt-3 flex items-baseline gap-1.5 font-mono text-sm font-bold text-ink-900 dark:text-paper-50 tabular-nums">
+                    <span className="text-slate-400 line-through text-xs font-normal">
+                      {formatINR(alternatives.reduceTarget.originalValue, { compact: true })}
+                    </span>
+                    <span>→</span>
+                    <span className="text-ink-900 dark:text-paper-50 text-base">
+                      {formatINR(alternatives.reduceTarget.newValue, { compact: true })}
+                    </span>
+                  </div>
+
+                  {/* Probability change */}
+                  <div className="mt-3 pt-3 border-t border-slate-200/60 dark:border-ink-600/60">
+                    <p className="text-[11px] font-medium text-slate-500 dark:text-paper-100/50 uppercase tracking-wide">
+                      Estimated probability
+                    </p>
+                    <div className="mt-0.5 flex items-baseline gap-2 font-mono tabular-nums">
+                      <span className="text-sm font-semibold text-ink-900 dark:text-paper-50">
+                        {probPercent}% → {Math.round(alternatives.reduceTarget.probability * 100)}%
+                      </span>
+                    </div>
+                    <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-banyan-600/10 px-2 py-0.5 text-[11px] font-semibold text-banyan-600 dark:text-banyan-400">
+                      <span>+{alternatives.reduceTarget.diffPoints} percentage points</span>
+                    </div>
+                  </div>
+
+                  {/* Why explanation */}
+                  <p className="mt-3 text-xs text-slate-500 dark:text-paper-100/60 leading-relaxed">
+                    {alternatives.reduceTarget.explanation}
+                  </p>
+                </div>
+
+                <div className="mt-5">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewLever("target")}
+                    className="w-full rounded-xl border border-slate-200 bg-paper-100 py-2 text-xs font-semibold text-ink-900 transition-colors hover:bg-slate-200 dark:border-ink-600 dark:bg-ink-800 dark:text-paper-50 dark:hover:bg-ink-600"
+                  >
+                    Try this
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Recommendation Footnote Reason */}
+            {alternatives.recommendedReason && (
+              <p className="mt-4 text-xs text-slate-500 dark:text-paper-100/50 italic">
+                * {alternatives.recommendedReason}
+              </p>
+            )}
+
+            {/* ── Interactive Plan Preview Modal / Card ── */}
+            {previewLever && activePreviewData && (
+              <div className="mt-6 rounded-2xl bg-paper-50 p-5 dark:bg-ink-700 border-2 border-marigold-500 shadow-lg animate-slide-in">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-ink-600">
+                  <div className="flex items-center gap-2">
+                    <PiLightning className="text-lg text-marigold-600" />
+                    <h3 className="font-display text-sm font-bold text-ink-900 dark:text-paper-50">
+                      Plan Preview: {activePreviewData.title}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewLever(null)}
+                    className="rounded-full p-1 text-slate-400 hover:text-ink-900 dark:hover:text-paper-50"
+                  >
+                    <PiX className="text-base" />
+                  </button>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="rounded-xl bg-paper-100 p-3.5 dark:bg-ink-800">
+                    <p className="text-[11px] font-semibold uppercase text-slate-500 dark:text-paper-100/50">
+                      Proposed Adjustment
+                    </p>
+                    <p className="mt-1 font-mono text-base font-bold text-ink-900 dark:text-paper-50">
+                      {previewLever === "sip" &&
+                        `${formatINR(activePreviewData.originalValue)} → ${formatINR(activePreviewData.newValue)} / month`}
+                      {previewLever === "horizon" &&
+                        `${activePreviewData.originalValue} years → ${activePreviewData.newValue} years`}
+                      {previewLever === "target" &&
+                        `${formatINR(activePreviewData.originalValue)} → ${formatINR(activePreviewData.newValue)}`}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-paper-100 p-3.5 dark:bg-ink-800">
+                    <p className="text-[11px] font-semibold uppercase text-slate-500 dark:text-paper-100/50">
+                      Projected Outcome
+                    </p>
+                    <p className="mt-1 font-mono text-base font-bold text-banyan-600 dark:text-banyan-400">
+                      {probPercent}% → {Math.round(activePreviewData.probability * 100)}%{" "}
+                      <span className="text-xs font-normal">
+                        (+{activePreviewData.diffPoints} percentage points)
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                <p className="mt-3 text-xs text-slate-500 dark:text-paper-100/60 leading-relaxed">
+                  {activePreviewData.explanation}
+                </p>
+
+                <div className="mt-5 flex items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewLever(null)}
+                    className="rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-paper-100 dark:border-ink-600 dark:text-paper-100/70 dark:hover:bg-ink-600"
+                  >
+                    Keep current plan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleApplyChange(previewLever)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-marigold-500 px-5 py-2 text-xs font-semibold text-ink-900 shadow-sm hover:bg-marigold-600 transition-colors"
+                  >
+                    <PiCheck className="text-sm font-bold" />
+                    <span>Apply this change</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
         {/* ── Try another scenario button ── */}
         <div
           className="animate-slide-up mt-10 text-center"
-          style={{ animationDelay: "750ms" }}
+          style={{ animationDelay: "600ms" }}
         >
           <Link
             to="/questionnaire"
