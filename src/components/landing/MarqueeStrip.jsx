@@ -70,7 +70,7 @@ export default function MarqueeStrip() {
           {PILLARS.map((pillar) => (
             <div
               key={pillar.label}
-              className="rounded-2xl border border-slate-200/60 dark:border-white/10 bg-paper-100/40 dark:bg-ink-900/40 p-4 sm:p-5 text-center transition-all duration-200 hover:border-marigold-500/30 hover:bg-paper-100 dark:hover:bg-ink-850"
+              className="rounded-2xl border border-slate-200/60 dark:border-white/10 bg-paper-100/40 dark:bg-ink-900/40 p-4 sm:p-5 text-center transition-all duration-200 hover:border-marigold-500/30 hover:bg-paper-100 dark:hover:bg-ink-800"
             >
               <p className="text-sm sm:text-base font-semibold text-ink-900 dark:text-paper-50">
                 {pillar.label}

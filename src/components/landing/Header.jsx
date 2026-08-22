@@ -11,6 +11,7 @@ import {
 import { useAuth } from "../../lib/AuthContext";
 import ThemeToggle from "../ThemeToggle";
 import { cn } from "../../lib/utils";
+import { useTour } from "../../lib/TourContext";
 
 const NAV_LINKS = [
   { label: "Features", href: "#features" },
@@ -23,6 +24,7 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, isAuthenticated } = useAuth();
+  const { startTour } = useTour();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -143,6 +145,15 @@ export default function Header() {
             </Link>
           )}
 
+          {/* Take a tour */}
+          <button
+            type="button"
+            onClick={startTour}
+            className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 underline underline-offset-2 hover:text-ink-900 dark:hover:text-paper-50 transition-colors"
+          >
+            Take a tour
+          </button>
+
           {/* Start your check-in CTA */}
           <Link
             to="/questionnaire"
@@ -193,6 +204,14 @@ export default function Header() {
             </Link>
 
             <div className="my-2 h-px bg-slate-200/60 dark:bg-white/10" />
+
+            <button
+              type="button"
+              onClick={() => { setMobileMenuOpen(false); startTour(); }}
+              className="flex w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-medium text-slate-500 dark:text-slate-400 underline underline-offset-2 hover:text-ink-900 dark:hover:text-paper-50 transition-colors"
+            >
+              Take a tour
+            </button>
 
             <Link
               to="/questionnaire"

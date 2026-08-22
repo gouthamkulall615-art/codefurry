@@ -148,6 +148,7 @@ export default function NiveshSathi() {
     <>
       {/* ── Floating launcher button ── */}
       <button
+        id="nivesh-sathi-btn"
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close Nivesh Sathi chat" : "Open Nivesh Sathi chat"}
@@ -232,7 +233,7 @@ export default function NiveshSathi() {
                   className={cn(
                     "rounded-full border border-slate-200 dark:border-white/10",
                     "px-3 py-1.5 text-xs font-medium",
-                    "text-slate-600 dark:text-paper-100/70",
+                    "text-slate-600 dark:text-paper-100/70 hover:text-ink-900 dark:hover:text-paper-50",
                     "hover:bg-paper-50 dark:hover:bg-ink-800",
                     "transition-colors"
                   )}

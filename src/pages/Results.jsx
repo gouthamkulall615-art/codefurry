@@ -1195,7 +1195,7 @@ export default function Results() {
                   <button
                     type="button"
                     onClick={() => setPreviewLever(null)}
-                    className="rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-paper-100 dark:border-ink-600 dark:text-paper-100/70 dark:hover:bg-ink-600"
+                    className="rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:text-ink-900 hover:bg-paper-100 dark:border-ink-600 dark:text-paper-100/70 dark:hover:text-paper-50 dark:hover:bg-ink-600 transition-colors"
                   >
                     Keep current plan
                   </button>

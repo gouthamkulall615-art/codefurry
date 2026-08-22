@@ -40,7 +40,7 @@ export default function DashboardMockup() {
         </div>
 
         {/* SIP Health Score Card */}
-        <div className="mt-4 rounded-2xl bg-gradient-to-br from-paper-100 to-paper-50 dark:from-ink-800 dark:to-ink-850 p-5 border border-slate-200/60 dark:border-white/10 shadow-sm relative overflow-hidden">
+        <div className="mt-4 rounded-2xl bg-gradient-to-br from-paper-100 to-paper-50 dark:from-ink-800 dark:to-ink-900 p-5 border border-slate-200/60 dark:border-white/10 shadow-sm relative overflow-hidden">
           {/* Subtle watermarked pulse */}
           <div className="absolute right-2 -bottom-2 opacity-5 dark:opacity-10 text-8xl pointer-events-none text-marigold-500">
             <PiPulse />

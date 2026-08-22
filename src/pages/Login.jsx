@@ -193,7 +193,7 @@ export default function Login() {
                   type="button"
                   onClick={handleGoogleSignIn}
                   disabled={isSigningIn}
-                  className="relative flex w-full items-center justify-center gap-3 rounded-full border border-slate-200/80 dark:border-white/15 bg-white dark:bg-ink-800 px-6 py-3.5 text-sm font-medium text-ink-900 dark:text-paper-50 shadow-sm transition-all duration-200 hover:bg-slate-50 dark:hover:bg-ink-750 hover:shadow-md hover:border-slate-300 dark:hover:border-white/25 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                  className="relative flex w-full items-center justify-center gap-3 rounded-full border border-slate-200/80 dark:border-white/15 bg-white dark:bg-ink-800 px-6 py-3.5 text-sm font-medium text-ink-900 dark:text-paper-50 shadow-sm transition-all duration-200 hover:bg-slate-50 dark:hover:bg-ink-700 hover:shadow-md hover:border-slate-300 dark:hover:border-white/25 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {isSigningIn ? (
                     <>

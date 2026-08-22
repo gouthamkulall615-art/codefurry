@@ -343,7 +343,7 @@ export default function Questionnaire() {
       <section className="flex flex-1 flex-col items-center justify-center px-6 pb-16">
         {/* Mode Switch Pills */}
         <div className="mb-6 flex items-center justify-center">
-          <div className="inline-flex rounded-full border border-slate-200 p-1 bg-paper-100 dark:border-ink-600 dark:bg-ink-800 shadow-sm">
+          <div id="mode-toggle" className="inline-flex rounded-full border border-slate-200 p-1 bg-paper-100 dark:border-ink-600 dark:bg-ink-800 shadow-sm">
             <button
               type="button"
               onClick={() => handleModeChange("forward")}
@@ -388,7 +388,7 @@ export default function Questionnaire() {
         </div>
 
         {/* Question — animated */}
-        <div key={`${mode}-${step}`} className="animate-slide-in w-full max-w-xl text-center">
+        <div id="gutcheck-question" key={`${mode}-${step}`} className="animate-slide-in w-full max-w-xl text-center">
           {current.isGutCheck && (
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-kumkum-500/10">
               <PiTrendDown className="text-2xl text-kumkum-500" />
