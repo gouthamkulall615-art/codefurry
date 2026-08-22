@@ -25,13 +25,29 @@ export function computeRiskProfile(answers = {}) {
   const breakdown = [];
 
   // 1. Horizon (max 25 pts) — longer horizon provides capacity to ride out market cycles
-  const horizonPoints = {
-    "1–3 years": 5,
-    "3–5 years": 10,
-    "5–10 years": 18,
-    "10+ years": 25,
-  };
-  const hPoints = horizonPoints[answers.horizon] ?? 10;
+  let hPoints = 10;
+  if (answers.horizon) {
+    const rawH = String(answers.horizon).trim();
+    if (rawH.includes("1–3") || rawH.includes("1-3")) {
+      hPoints = 5;
+    } else if (rawH.includes("3–5") || rawH.includes("3-5")) {
+      hPoints = 10;
+    } else if (rawH.includes("5–10") || rawH.includes("5-10")) {
+      hPoints = 18;
+    } else if (rawH.includes("10+")) {
+      hPoints = 25;
+    } else {
+      const match = rawH.match(/(\d+(?:\.\d+)?)/);
+      if (match) {
+        const numYears = parseFloat(match[1]);
+        if (numYears <= 3) hPoints = 5;
+        else if (numYears <= 5) hPoints = 10;
+        else if (numYears <= 10) hPoints = 18;
+        else hPoints = 25;
+      }
+    }
+  }
+
   breakdown.push({
     factor: "Investment horizon",
     points: hPoints,

@@ -28,17 +28,19 @@ const FORWARD_STEPS = [
   },
   {
     id: "monthly",
-    type: "select",
+    type: "select-custom",
     question: "How much can you set aside\nevery month?",
     hint: "Pick the amount closest to what feels comfortable.",
     options: ["₹500", "₹1,000", "₹2,500", "₹5,000", "₹10,000+"],
+    placeholder: "or type a custom amount (e.g. ₹7,500)",
   },
   {
     id: "horizon",
-    type: "select",
+    type: "select-custom",
     question: "How long can you leave this\nmoney untouched?",
     hint: "The longer you stay, the more compounding works for you.",
     options: ["1–3 years", "3–5 years", "5–10 years", "10+ years"],
+    placeholder: "or type custom years (e.g. 7 years)",
   },
   {
     id: "experience",
@@ -101,10 +103,11 @@ const REVERSE_STEPS = [
   },
   {
     id: "horizon",
-    type: "select",
+    type: "select-custom",
     question: "In how many years do you\nneed this money?",
     hint: "Your time horizon helps calculate the required monthly savings.",
     options: ["1–3 years", "3–5 years", "5–10 years", "10+ years"],
+    placeholder: "or type custom years (e.g. 7 years)",
   },
   {
     id: "experience",
@@ -156,19 +159,33 @@ const LOADING_MESSAGES = [
   "Almost there…",
 ];
 
+function parseYears(text) {
+  if (!text) return null;
+  const str = String(text).trim();
+  // Handle preset ranges by taking a representative value
+  if (str.includes("1–3") || str.includes("1-3")) return 3;
+  if (str.includes("3–5") || str.includes("3-5")) return 5;
+  if (str.includes("5–10") || str.includes("5-10")) return 10;
+  if (str.includes("10+")) return 15;
+  // Handle custom typed input — extract the first number found
+  const match = str.match(/(\d+(?:\.\d+)?)/);
+  if (match) return Math.max(1, Math.round(parseFloat(match[1])));
+  return null;
+}
+
 function parseAmount(text) {
   if (!text) return 0;
-  const str = text.trim().toLowerCase();
+  const str = String(text).trim().toLowerCase();
   const crMatch = str.match(/(\d+(?:\.\d+)?)\s*(?:cr|crore|crores)/);
   const lakhMatch = str.match(/(\d+(?:\.\d+)?)\s*(?:l|lac|lakh|lakhs)/);
   const kMatch = str.match(/(\d+(?:\.\d+)?)\s*(?:k|thousand)/);
-  const directNumMatch = text.match(/₹?\s*(\d{1,3}(?:,\d{3})+|\d{4,})/);
+  const directNumMatch = String(text).match(/₹?\s*(\d{1,3}(?:,\d{3})+|\d{4,})/);
 
   if (crMatch) return Math.round(parseFloat(crMatch[1]) * 10000000);
   if (lakhMatch) return Math.round(parseFloat(lakhMatch[1]) * 100000);
   if (kMatch) return Math.round(parseFloat(kMatch[1]) * 1000);
   if (directNumMatch) return parseInt(directNumMatch[1].replace(/,/g, ""), 10);
-  const fallbackNum = Number(text.replace(/[^\d]/g, ""));
+  const fallbackNum = Number(String(text).replace(/[^\d]/g, ""));
   return isNaN(fallbackNum) ? 0 : fallbackNum;
 }
 
@@ -213,11 +230,7 @@ export default function Questionnaire() {
     if (step < total - 1) {
       setStep((s) => s + 1);
     } else {
-      let years = 5;
-      if (answers.horizon === "1–3 years") years = 3;
-      else if (answers.horizon === "3–5 years") years = 5;
-      else if (answers.horizon === "5–10 years") years = 10;
-      else if (answers.horizon === "10+ years") years = 15;
+      const years = parseYears(answers.horizon) ?? 5;
 
       // ── Compute Comprehensive Risk Profile ──
       const riskResult = computeRiskProfile(answers);
@@ -260,8 +273,7 @@ export default function Questionnaire() {
           age: answers.age,
         };
       } else {
-        const rawMonthly = answers.monthly || "";
-        const monthlyAmount = Number(rawMonthly.replace(/[^\d]/g, "")) || 5000;
+        const monthlyAmount = parseAmount(answers.monthly) || 5000;
         const parsedGoal = parseAmount(rawGoal) || Math.round(monthlyAmount * years * 12 * 1.5);
 
         payload = {
