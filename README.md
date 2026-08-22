@@ -15,8 +15,7 @@
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-12-FFCA28?style=flat-square&logo=firebase&logoColor=black)
-![Gemini AI](https://img.shields.io/badge/Gemini_AI-1.5_Flash-4285F4?style=flat-square&logo=google-gemini&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+![Gemini AI](https://img.shields.io/badge/Gemini_AI-3.6_Flash-4285F4?style=flat-square&logo=google-gemini&logoColor=white)
 ![Monte Carlo](https://img.shields.io/badge/Simulations-1,000_Passes-9B5DE5?style=flat-square)
 ![Languages](https://img.shields.io/badge/Languages-EN-blue?style=flat-square)
 
@@ -24,27 +23,27 @@
 
 ---
 
-## 🎯 What is Nivesh?
+## What is Nivesh?
 
-**Nivesh** means *investment* or *foundation*. It is a high-fidelity, interactive civic-fintech web application engineered to bridge the gap between abstract compound interest formulas and real-world market volatility. 
+**Nivesh** means *investment* or *foundation*. It is a high-fidelity, interactive civic-fintech web application engineered to bridge the gap between abstract compound interest formulas and real-world market volatility.
 
 Traditional calculators present linear, static compounding graphs (e.g. "12% returns every year"). Nivesh stress-tests your SIP contributions against real-world drawdowns, runs Monte Carlo simulations to show P10 (pessimistic) and P90 (optimistic) bands, and optimizes timelines using annual step-ups.
 
 ---
 
-## ✨ Features at a Glance
+## Features at a Glance
 
-### 👤 For Retail Investors
+### For Retail Investors
 | Feature | Description |
 |---|---|
-| 🎯 **Goal Alignment** | Checks if your monthly SIP actually matches your target timeframe and required corpus. |
-| 🛡️ **Risk Reality** | Simulates how your portfolio behaves during 20%, 35%, and 50% drawdowns, showing recovery windows. |
-| ❤️ **SIP Health** | Calculates affordability, sustainability, and consistency based on income, emergency funds, and EMI commitments. |
-| 📈 **Scenario Analysis** | Runs 1,000 Monte Carlo simulations using real return distributions to show P10, P50, and P90 outcomes. |
-| ☑️ **Clear Decisions** | Translates complex statistical charts into plain-English, prioritized action items. |
-| 📱 **Adaptive Sidebar** | Desktop-grade sidebar drawer for mobile navigation, featuring quick stats and real-time planning toggle. |
+| **Goal Alignment** | Checks if your monthly SIP actually matches your target timeframe and required corpus. |
+| **Risk Reality** | Simulates how your portfolio behaves during 20%, 35%, and 50% drawdowns, showing recovery windows. |
+| **SIP Health** | Calculates affordability, sustainability, and consistency based on income, emergency funds, and EMI commitments. |
+| **Scenario Analysis** | Runs 1,000 Monte Carlo simulations using real return distributions to show P10, P50, and P90 outcomes. |
+| **Clear Decisions** | Translates complex statistical charts into plain-English, prioritized action items. |
+| **Adaptive Sidebar** | Desktop-grade sidebar drawer for mobile navigation, featuring quick stats and real-time planning toggle. |
 
-### 🛠️ Core Calculation Engines
+### Core Calculation Engines
 | Module | Description |
 |---|---|
 | **Monte Carlo Simulator** | Generates 1,000 randomized return paths calibrated against market variance. |
@@ -54,7 +53,7 @@ Traditional calculators present linear, static compounding graphs (e.g. "12% ret
 
 ---
 
-## 🗂️ Project Structure
+## Project Structure
 
 ```
 codefurry/
@@ -108,14 +107,14 @@ codefurry/
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 |---|---|
 | **Framework** | React 19 + Vite 8 (Hot Module Replacement) |
 | **Routing** | React Router DOM v7 |
 | **Backend / Auth** | Firebase v12 (Firestore + Web Auth) |
-| **AI Processing** | Google Gemini API via `@google/generative-ai` |
+| **AI Processing** | Google Gemini 3.6 Flash via serverless functions |
 | **Charts** | Recharts (Responsive SVG area, line, & probability bands) |
 | **Icons** | Lucide React + React Icons (`react-icons/pi`) |
 | **Styling** | Vanilla CSS + TailwindCSS v4 |
@@ -123,7 +122,7 @@ codefurry/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 - Node.js ≥ 18
@@ -141,13 +140,13 @@ npm install
 
 # 3. Configure environment keys
 cp .env.example .env
-# Set VITE_GEMINI_API_KEY and Firebase variables in .env
+# Set GEMINI_API_KEY (server-side) and Firebase VITE_ variables in .env
 
 # 4. Start local development server
 npm run dev
 ```
 
-The app will be live at **http://localhost:5173** 🎉
+The app will be live at **http://localhost:5173**
 
 ### Build for Production
 
@@ -161,7 +160,7 @@ npm run preview
 
 ---
 
-## 🌐 Routes
+## Routes
 
 | Path | Page |
 |---|---|
@@ -177,15 +176,15 @@ npm run preview
 
 ---
 
-## 🤖 AI Companion: Nivesh Sathi
+## AI Companion: Nivesh Sathi
 
-**Nivesh Sathi** is a floating assistant (bottom-right on all screens) powered by Google Gemini:
+**Nivesh Sathi** is a floating assistant (bottom-right on all screens) powered by Google Gemini 3.6 Flash:
 - **Contextual Knowledge**: Evaluates user inputs in real-time by reading local state from `localStorage` to explain projection charts.
 - **Guideline Compliant**: Grounded strictly in SIP mathematics, compounding theory, and behavioral finance. It declines stock tips or specific scheme pitches.
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 1. Fork the repository.
 2. Create your feature branch: `git checkout -b feature/amazing-feature`.
@@ -195,14 +194,8 @@ npm run preview
 
 ---
 
-## 📜 License
-
-Distributed under the MIT License. See `LICENSE` for details.
-
----
-
 <div align="center">
 
-*Made with ❤️ for Indian retail investors.*
+*Built for Indian retail investors.*
 
 </div>
