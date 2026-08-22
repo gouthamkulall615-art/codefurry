@@ -4,6 +4,7 @@ import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Questionnaire from "./pages/Questionnaire";
 import Results from "./pages/Results";
+import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
 import NiveshSathi from "./components/NiveshSathi";
 
@@ -26,9 +27,30 @@ export default function App() {
         <Routes>
           <Route index element={<Landing />} />
           <Route path="login" element={<Login />} />
-          <Route path="questionnaire" element={<Questionnaire />} />
-          <Route path="results" element={<Results />} />
-          <Route path="investor-twin" element={<InvestorTwin />} />
+          <Route
+            path="questionnaire"
+            element={
+              <ProtectedRoute>
+                <Questionnaire />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="results"
+            element={
+              <ProtectedRoute>
+                <Results />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="investor-twin"
+            element={
+              <ProtectedRoute>
+                <InvestorTwin />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
