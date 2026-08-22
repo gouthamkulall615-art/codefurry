@@ -175,11 +175,17 @@ export default function FeaturesPage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-marigold-500/10 dark:bg-marigold-500/5 blur-3xl pointer-events-none rounded-full" />
 
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors mb-6 cursor-pointer">
-            <ArrowLeft className="text-sm" /> Back to Home
-          </Link>
-          <div className="mx-auto mb-4 inline-flex items-center gap-1.5 rounded-full bg-paper-100 dark:bg-ink-900 border border-slate-200 dark:border-white/10 px-3.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-300">
-            Intelligent SIP Engine
+          {/* Top Navigation & Category Badge */}
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-6">
+            <Link
+              to="/"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-white/10 bg-paper-50/80 dark:bg-ink-900/80 px-3.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-marigold-600 dark:hover:text-marigold-400 hover:border-marigold-500/40 transition-all cursor-pointer"
+            >
+              <ArrowLeft className="text-sm" /> Back to Home
+            </Link>
+            <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-paper-100 dark:bg-ink-900 border border-slate-200 dark:border-white/10 px-3.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+              Intelligent SIP Engine
+            </div>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-tight max-w-3xl mx-auto">
