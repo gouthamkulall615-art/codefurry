@@ -122,7 +122,7 @@ function FeatureCard({ feature, index, inView }) {
 
       <Link
         to={`/features#${feature.slug}`}
-        className="mt-5 flex items-center gap-1 text-xs font-medium text-marigold-600 dark:text-marigold-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:gap-2"
+        className="mt-5 flex items-center gap-1 text-xs font-medium text-marigold-600 dark:text-marigold-400 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200 hover:gap-2"
       >
         <span>Explore feature</span>
         <span>→</span>
