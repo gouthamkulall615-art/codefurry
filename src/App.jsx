@@ -6,8 +6,6 @@ import Questionnaire from "./pages/Questionnaire";
 import Results from "./pages/Results";
 import ScrollToTop from "./components/ScrollToTop";
 import NiveshSathi from "./components/NiveshSathi";
-import TourOverlay from "./components/TourOverlay";
-import { TourProvider } from "./lib/TourContext";
 
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
@@ -21,27 +19,25 @@ const CookiePolicy = lazy(() => import("./pages/Cookies"));
 export default function App() {
   return (
     <BrowserRouter>
-      {/* TourProvider must live inside BrowserRouter so it can use useNavigate */}
-      <TourProvider>
-        <ScrollToTop />
-        <Suspense fallback={null}>
-          <Routes>
-            <Route index element={<Landing />} />
-            <Route path="login" element={<Login />} />
-            <Route path="questionnaire" element={<Questionnaire />} />
-            <Route path="results" element={<Results />} />
-            <Route path="/privacy" element={<PrivacyPolicy />} />
-            <Route path="/terms" element={<TermsOfService />} />
-            <Route path="/cookies" element={<CookiePolicy />} />
-            <Route path="/help" element={<Landing />} />
-          </Routes>
-        </Suspense>
+      <ScrollToTop />
+      <Suspense fallback={null}>
+        <Routes>
+          <Route index element={<Landing />} />
+          <Route path="login" element={<Login />} />
+          <Route path="questionnaire" element={<Questionnaire />} />
+          <Route path="results" element={<Results />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/cookies" element={<CookiePolicy />} />
+          <Route path="/help" element={<Landing />} />
+        </Routes>
+      </Suspense>
 
-        {/* Floating widgets — mounted outside Routes so they persist across navigation */}
-        <NiveshSathi />
-        <TourOverlay />
-      </TourProvider>
+      {/* NiveshSathi — floating AI chat, mounted outside Routes so it
+          persists and keeps its conversation state across all navigations */}
+      <NiveshSathi />
     </BrowserRouter>
   );
 }
+
 

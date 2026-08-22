@@ -148,7 +148,6 @@ export default function NiveshSathi() {
     <>
       {/* ── Floating launcher button ── */}
       <button
-        id="nivesh-sathi-btn"
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close Nivesh Sathi chat" : "Open Nivesh Sathi chat"}

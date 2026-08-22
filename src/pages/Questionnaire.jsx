@@ -11,6 +11,7 @@ import { cn } from "../lib/utils";
 import PulseLine from "../components/PulseLine";
 import ThemeToggle from "../components/ThemeToggle";
 import BackButton from "../components/BackButton";
+import { computeRiskProfile } from "../lib/riskProfiler";
 
 /* ─────────────────────────────────────────────────────
    Question definitions for both Forward and Reverse modes
@@ -43,6 +44,20 @@ const FORWARD_STEPS = [
     question: "Have you invested in mutual\nfunds before?",
     hint: "There's no wrong answer — this helps us calibrate.",
     options: ["Never", "Tried once or twice", "I invest regularly"],
+  },
+  {
+    id: "incomeStability",
+    type: "select",
+    question: "How stable is your\nmonthly income?",
+    hint: "Predictability of cash flow determines your ongoing SIP capacity.",
+    options: ["Fixed salary", "Variable / irregular", "Business owner"],
+  },
+  {
+    id: "hasEmergencyFund",
+    type: "select",
+    question: "Do you have emergency savings\ncovering 3+ months of expenses?",
+    hint: "A liquid buffer prevents you from being forced to break your SIP early.",
+    options: ["Yes", "No", "Not sure"],
   },
   {
     id: "reaction",
@@ -95,6 +110,20 @@ const REVERSE_STEPS = [
     question: "Have you invested in mutual\nfunds before?",
     hint: "There's no wrong answer — this helps us calibrate.",
     options: ["Never", "Tried once or twice", "I invest regularly"],
+  },
+  {
+    id: "incomeStability",
+    type: "select",
+    question: "How stable is your\nmonthly income?",
+    hint: "Predictability of cash flow determines your ongoing SIP capacity.",
+    options: ["Fixed salary", "Variable / irregular", "Business owner"],
+  },
+  {
+    id: "hasEmergencyFund",
+    type: "select",
+    question: "Do you have emergency savings\ncovering 3+ months of expenses?",
+    hint: "A liquid buffer prevents you from being forced to break your SIP early.",
+    options: ["Yes", "No", "Not sure"],
   },
   {
     id: "reaction",
@@ -188,28 +217,17 @@ export default function Questionnaire() {
       else if (answers.horizon === "5–10 years") years = 10;
       else if (answers.horizon === "10+ years") years = 15;
 
-      const reaction = answers.reaction || "";
-      let riskProfile = "moderate";
-      let bestRate = 0.12;
-      let downsideRate = 0.07;
-      let riskLanguage = "you'd feel uneasy but hold steady";
-
-      if (reaction === "Sell everything") {
-        riskProfile = "conservative";
-        bestRate = 0.09;
-        downsideRate = 0.06;
-        riskLanguage = "you'd feel uneasy and prefer safety";
-      } else if (reaction === "Buy more at the dip") {
-        riskProfile = "aggressive";
-        bestRate = 0.15;
-        downsideRate = 0.05;
-        riskLanguage = "you'd buy aggressively on market dips";
-      } else if (reaction === "Not even check") {
-        riskProfile = "moderate";
-        bestRate = 0.12;
-        downsideRate = 0.07;
-        riskLanguage = "you'd stay unbothered by short-term market noise";
-      }
+      // ── Compute Comprehensive Risk Profile ──
+      const riskResult = computeRiskProfile(answers);
+      const {
+        score: riskScore,
+        category: riskProfile,
+        breakdown: riskBreakdown,
+        explanation: riskExplanation,
+        bestRate,
+        downsideRate,
+        riskLanguage,
+      } = riskResult;
 
       const rawGoal = (answers.goal || "").trim();
       let goalLabel = rawGoal;
@@ -226,12 +244,17 @@ export default function Questionnaire() {
           years,
           goalAmount: parsedGoal,
           goalLabel: goalLabel || "Target Goal",
+          riskScore,
           riskProfile,
+          riskBreakdown,
+          riskExplanation,
           riskLanguage,
           bestRate,
           downsideRate,
           experience: answers.experience,
           reaction: answers.reaction,
+          incomeStability: answers.incomeStability,
+          hasEmergencyFund: answers.hasEmergencyFund,
           age: answers.age,
         };
       } else {
@@ -245,12 +268,17 @@ export default function Questionnaire() {
           years,
           goalAmount: parsedGoal,
           goalLabel: goalLabel || "financial goal",
+          riskScore,
           riskProfile,
+          riskBreakdown,
+          riskExplanation,
           riskLanguage,
           bestRate,
           downsideRate,
           experience: answers.experience,
           reaction: answers.reaction,
+          incomeStability: answers.incomeStability,
+          hasEmergencyFund: answers.hasEmergencyFund,
           age: answers.age,
         };
       }
@@ -343,7 +371,7 @@ export default function Questionnaire() {
       <section className="flex flex-1 flex-col items-center justify-center px-6 pb-16">
         {/* Mode Switch Pills */}
         <div className="mb-6 flex items-center justify-center">
-          <div id="mode-toggle" className="inline-flex rounded-full border border-slate-200 p-1 bg-paper-100 dark:border-ink-600 dark:bg-ink-800 shadow-sm">
+          <div className="inline-flex rounded-full border border-slate-200 p-1 bg-paper-100 dark:border-ink-600 dark:bg-ink-800 shadow-sm">
             <button
               type="button"
               onClick={() => handleModeChange("forward")}
@@ -388,7 +416,7 @@ export default function Questionnaire() {
         </div>
 
         {/* Question — animated */}
-        <div id="gutcheck-question" key={`${mode}-${step}`} className="animate-slide-in w-full max-w-xl text-center">
+        <div key={`${mode}-${step}`} className="animate-slide-in w-full max-w-xl text-center">
           {current.isGutCheck && (
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-kumkum-500/10">
               <PiTrendDown className="text-2xl text-kumkum-500" />

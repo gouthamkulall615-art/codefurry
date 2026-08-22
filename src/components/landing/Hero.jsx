@@ -95,7 +95,7 @@ export default function Hero() {
             </div>
 
             {/* CTAs Row */}
-            <div id="hero-cta" className="mt-8 sm:mt-10 flex flex-wrap items-center gap-4">
+            <div className="mt-8 sm:mt-10 flex flex-wrap items-center gap-4">
               <MagneticButton strength={0.3} maxDistance={8}>
                 <Link
                   to="/questionnaire"

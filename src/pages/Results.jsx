@@ -38,6 +38,7 @@ import {
 import { runMonteCarloSimulation } from "../lib/monteCarloSimulator";
 import { generateNarrative } from "../lib/gemini";
 import { calculatePlanAlternatives } from "../lib/planOptimizer";
+import { computeRiskProfile } from "../lib/riskProfiler";
 
 /**
  * Themed custom tooltip for deterministic 2-line chart
@@ -221,19 +222,29 @@ export default function Results() {
     };
   }, [answers, aiLanguage, effectiveMonthly, bestFinal, downsideFinal]);
 
+  // ── Multi-Factor Risk Assessment ──
+  const riskAssessment = useMemo(() => {
+    if (answers?.riskBreakdown && answers?.riskScore !== undefined) {
+      return {
+        score: answers.riskScore,
+        category: answers.riskProfile || "moderate",
+        breakdown: answers.riskBreakdown,
+        explanation: answers.riskExplanation || "",
+      };
+    }
+    return computeRiskProfile(answers || {});
+  }, [answers]);
+
   // Derived return & volatility from risk profile
   const { meanReturn, volatility } = useMemo(() => {
-    let mean = 0.12;
-    let vol = 0.15;
-    if (answers?.riskProfile === "conservative") {
-      mean = 0.08;
-      vol = 0.08;
-    } else if (answers?.riskProfile === "aggressive") {
-      mean = 0.14;
-      vol = 0.20;
+    const category = riskAssessment?.category || answers?.riskProfile || "moderate";
+    if (category === "conservative") {
+      return { meanReturn: 0.08, volatility: 0.08 };
+    } else if (category === "aggressive") {
+      return { meanReturn: 0.14, volatility: 0.20 };
     }
-    return { meanReturn: mean, volatility: vol };
-  }, [answers?.riskProfile]);
+    return { meanReturn: 0.12, volatility: 0.15 };
+  }, [riskAssessment?.category, answers?.riskProfile]);
 
   // 4. Monte Carlo Simulation (memoized on questionnaire inputs)
   const monteCarloData = useMemo(() => {
@@ -848,6 +859,103 @@ export default function Results() {
               * The shaded fan chart shows the range of simulated portfolio values over time (P10–P90). The goal probability is calculated separately as the percentage of simulations that reached your target corpus.
             </p>
           )}
+        </div>
+
+        {/* ── Risk Profile & Investor Assessment Card ── */}
+        <div
+          className="animate-slide-up mt-8 rounded-2xl bg-paper-100 p-5 shadow-card sm:p-6 dark:bg-ink-700 dark:shadow-card-dark border border-slate-200/80 dark:border-ink-600/80"
+          style={{ animationDelay: "420ms" }}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-white/10 pb-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <PiShieldCheck className="text-xl text-marigold-500" />
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-paper-100/50">
+                  Investor Risk Profile
+                </h3>
+              </div>
+              <h2 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-ink-900 dark:text-paper-50 capitalize">
+                {riskAssessment.category} Investor
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-2 self-start sm:self-center">
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold uppercase tracking-wider shadow-sm",
+                  riskAssessment.category === "conservative"
+                    ? "bg-blue-500/15 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300 border border-blue-500/30"
+                    : riskAssessment.category === "aggressive"
+                      ? "bg-kumkum-500/15 text-kumkum-600 dark:bg-kumkum-500/20 dark:text-kumkum-400 border border-kumkum-500/30"
+                      : "bg-marigold-500/15 text-marigold-700 dark:bg-marigold-500/20 dark:text-marigold-400 border border-marigold-500/30"
+                )}
+              >
+                Score: {riskAssessment.score}/100
+              </span>
+            </div>
+          </div>
+
+          {/* Visual Risk Score Meter */}
+          <div className="mt-5">
+            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-paper-100/60 mb-2">
+              <span>Conservative (0–39)</span>
+              <span>Moderate (40–69)</span>
+              <span>Aggressive (70–100)</span>
+            </div>
+            <div className="relative h-3 w-full rounded-full bg-slate-200 dark:bg-ink-800 overflow-hidden">
+              <div
+                className={cn(
+                  "h-full rounded-full transition-all duration-700 ease-out",
+                  riskAssessment.category === "conservative"
+                    ? "bg-blue-500"
+                    : riskAssessment.category === "aggressive"
+                      ? "bg-kumkum-500"
+                      : "bg-marigold-500"
+                )}
+                style={{ width: `${Math.max(5, Math.min(100, riskAssessment.score))}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Plain Language Narrative Explanation */}
+          <p className="mt-4 text-sm font-normal leading-relaxed text-slate-600 dark:text-paper-100/80">
+            {riskAssessment.explanation}
+          </p>
+
+          {/* Weighted Factor Breakdown Grid */}
+          <div className="mt-6 pt-4 border-t border-slate-200/60 dark:border-white/10">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-paper-100/50 mb-3">
+              Assessment Factor Breakdown
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {riskAssessment.breakdown?.map((item) => (
+                <div
+                  key={item.factor}
+                  className="flex flex-col justify-between rounded-xl bg-paper-50 dark:bg-ink-800/80 p-3 border border-slate-200/60 dark:border-white/5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-ink-900 dark:text-paper-50 truncate">
+                      {item.factor}
+                    </span>
+                    <span className="text-xs font-semibold text-marigold-600 dark:text-marigold-400 tabular-nums shrink-0">
+                      {item.points}/{item.maxPoints} pts
+                    </span>
+                  </div>
+                  {item.description && (
+                    <p className="mt-1 text-[11px] text-slate-500 dark:text-paper-100/50 truncate">
+                      {item.description}
+                    </p>
+                  )}
+                  <div className="mt-2 h-1.5 w-full rounded-full bg-slate-200 dark:bg-ink-700 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-marigold-500/80"
+                      style={{ width: `${Math.round((item.points / item.maxPoints) * 100)}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* ── "Nivesh says" card (AI Narrative) ── */}

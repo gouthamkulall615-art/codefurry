@@ -73,6 +73,8 @@ export function extractPlanContext(raw) {
     requiredSipBest: raw.requiredSipBest,
     requiredSipDownside: raw.requiredSipDownside,
     riskProfile: raw.riskProfile,
+    riskScore: raw.riskScore,
+    riskExplanation: raw.riskExplanation,
     riskLanguage: raw.riskLanguage,
   };
 }
