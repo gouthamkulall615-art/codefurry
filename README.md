@@ -9,7 +9,7 @@
 ╚═╝  ╚═══╝╚═╝  ╚═══╝  ╚══════╝╚══════╝╚═╝  ╚═╝
 ```
 
-### **ನಿವೇಶ — Nivesh SIP Reality Check**
+### **Nivesh SIP Reality Check**
 *The premium digital portal for Indian retail investors to stress-test plans, model volatility, and align financial goals.*
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
@@ -26,7 +26,7 @@
 
 ## 🎯 What is Nivesh?
 
-**Nivesh** (ನಿವೇಶ) means *investment* or *foundation*. It is a high-fidelity, interactive civic-fintech web application engineered to bridge the gap between abstract compound interest formulas and real-world market volatility. 
+**Nivesh** means *investment* or *foundation*. It is a high-fidelity, interactive civic-fintech web application engineered to bridge the gap between abstract compound interest formulas and real-world market volatility. 
 
 Traditional calculators present linear, static compounding graphs (e.g. "12% returns every year"). Nivesh stress-tests your SIP contributions against real-world drawdowns, runs Monte Carlo simulations to show P10 (pessimistic) and P90 (optimistic) bands, and optimizes timelines using annual step-ups.
 
@@ -204,7 +204,5 @@ Distributed under the MIT License. See `LICENSE` for details.
 <div align="center">
 
 *Made with ❤️ for Indian retail investors.*
-
-**ಜೈ ಹಿಂದ್ 🇮🇳**
 
 </div>
