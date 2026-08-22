@@ -28,6 +28,7 @@ Nivesh is a web-based financial planning application designed for Indian retail 
 | `recharts` | `^3.10.1` | Financial chart visualization (ComposedChart, Area, Line) |
 | `firebase` | `^12.18.0` | Authentication and user state management |
 | `react-icons` | `^5.7.0` | SVG icons (Phosphor Icons package) |
+| `lucide-react` | `^1.16.0` | Vector icon set for features and navigation UI |
 | `clsx` | `^2.1.1` | Utility for constructing className strings conditionally |
 | `tailwind-merge` | `^3.6.0` | Utility for merging Tailwind CSS classes safely |
 
@@ -171,6 +172,7 @@ The following scripts are defined in `package.json`:
 | `/questionnaire` | `Questionnaire.jsx` | Multi-step interactive flow capturing goal type, target corpus, timeline, and risk parameters |
 | `/results` | `Results.jsx` | Core dashboard displaying SIP projections, Monte Carlo fan chart, Risk Profile card, narrative assessment, and Fix My Plan optimizer |
 | `/investor-twin` | `InvestorTwin.jsx` | Year-by-year narrative simulation illustrating timeline milestones and portfolio growth |
+| `/features` | `FeaturesPage.jsx` | Dedicated overview of the six core modules with breakdown details |
 | `/login` | `Login.jsx` | User authentication interface with Email/Password and Google OAuth sign-in |
 | `/privacy` | `PrivacyPolicy.jsx` | Application privacy policy and data protection documentation |
 | `/terms` | `TermsOfService.jsx` | Terms of service and disclaimer notices |

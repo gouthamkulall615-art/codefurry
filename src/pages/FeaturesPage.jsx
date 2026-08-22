@@ -10,7 +10,7 @@ import {
   ArrowLeft,
   ArrowRight,
 } from "lucide-react";
-import { PiPulse } from "react-icons/pi";
+import { PiPulse, PiArrowRight } from "react-icons/pi";
 import ThemeToggle from "../components/ThemeToggle";
 
 const FEATURES = [
