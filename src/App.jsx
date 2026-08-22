@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import Questionnaire from "./pages/Questionnaire";
 import Results from "./pages/Results";
 import ScrollToTop from "./components/ScrollToTop";
+import NiveshSathi from "./components/NiveshSathi";
 
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
@@ -31,6 +32,11 @@ export default function App() {
           <Route path="/help" element={<Landing />} />
         </Routes>
       </Suspense>
+
+      {/* NiveshSathi — floating AI chat, mounted outside Routes so it
+          persists and keeps its conversation state across all navigations */}
+      <NiveshSathi />
     </BrowserRouter>
   );
 }
+

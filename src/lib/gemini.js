@@ -1,6 +1,6 @@
 export async function generateNarrative(data, language = "English") {
   const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-  
+
   if (!apiKey) {
     console.warn("VITE_GEMINI_API_KEY is not set.");
     return `[API Key Missing] Please add VITE_GEMINI_API_KEY to your .env file to view the AI analysis in ${language}.`;
@@ -21,29 +21,35 @@ Write a 3-4 sentence explanation, in plain language with no financial jargon, th
 Respond in ${language}. Do not use bold formatting or markdown. Just return the pure text.`;
 
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${apiKey}`;
+    console.log("[generateNarrative] Gemini request URL:", url.replace(apiKey, "<key>"));
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          maxOutputTokens: 400,
+          temperature: 0.7,
         },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-        }),
-      }
-    );
+      }),
+    });
 
     const result = await response.json();
-    
+    console.log("[generateNarrative] Gemini raw response:", result);
+
     if (result.error) {
       throw new Error(result.error.message);
     }
-    
-    if (result.candidates && result.candidates[0].content.parts[0].text) {
-      return result.candidates[0].content.parts[0].text.trim();
-    }
-    
+
+    console.log("[generateNarrative] Finish reason:", result.candidates?.[0]?.finishReason);
+
+    // Join all parts in case Gemini splits text across multiple content parts
+    const text = result.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") ?? null;
+    if (text) return text.trim();
+
     return "Could not generate analysis at this time.";
   } catch (error) {
     console.error("Gemini API Error:", error);
