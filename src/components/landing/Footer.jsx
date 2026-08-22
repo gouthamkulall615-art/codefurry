@@ -27,29 +27,13 @@ export default function Footer() {
   const handleSubscribe = async (e) => {
     e.preventDefault();
     if (!email || !email.includes("@")) return;
-
     setStatus("loading");
-    try {
-      const response = await fetch("http://localhost:5000/subscribers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          email, 
-          subscribedAt: new Date().toISOString() 
-        })
-      });
-
-      if (!response.ok) throw new Error("Failed to subscribe");
-
+    // Simulate a brief processing delay, then show success
+    setTimeout(() => {
       setStatus("success");
       setEmail("");
-      // Reset after 3 seconds
       setTimeout(() => setStatus("idle"), 3000);
-    } catch (error) {
-      console.error("Error subscribing: ", error);
-      setStatus("error");
-      setTimeout(() => setStatus("idle"), 3000);
-    }
+    }, 800);
   };
 
   return (
@@ -149,10 +133,10 @@ export default function Footer() {
               Resources
             </p>
             <ul className="mt-4 space-y-3 text-sm">
-              <li><Link to="/help" className="text-slate-600 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors">Help Center</Link></li>
-              <li><a href="#" className="text-slate-600 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors">Investment Blog</a></li>
-              <li><a href="#" className="text-slate-600 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors">API Documentation</a></li>
-              <li><a href="#" className="text-slate-600 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors">System Status</a></li>
+              <li><span className="text-slate-600 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors cursor-default select-none">Help Center</span></li>
+              <li><span className="text-slate-600 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors cursor-default select-none">Investment Blog</span></li>
+              <li><span className="text-slate-600 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors cursor-default select-none">API Documentation</span></li>
+              <li><span className="text-slate-600 dark:text-slate-400 hover:text-marigold-600 dark:hover:text-marigold-400 transition-colors cursor-default select-none">System Status</span></li>
             </ul>
           </div>
 

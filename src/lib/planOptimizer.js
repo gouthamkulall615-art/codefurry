@@ -129,6 +129,7 @@ export function calculatePlanAlternatives({
   simulations = 1000,
   currentProbability,
   startYear = new Date().getFullYear(),
+  stepUpPct = 0,
 }) {
   const p = Number(monthlyAmount) || 0;
   const y = Number(years) || 0;
@@ -145,6 +146,7 @@ export function calculatePlanAlternatives({
       simulations,
       goalAmount: g,
       startYear,
+      stepUpPct,
     });
     baseProb = baseSim.probabilityOfSuccess ?? 0;
   }
@@ -169,6 +171,7 @@ export function calculatePlanAlternatives({
     simulations,
     goalAmount: g,
     startYear,
+    stepUpPct,
   });
   const sipProb = sipSim.probabilityOfSuccess ?? baseProb;
   const sipPercent = Math.round(sipProb * 100);
@@ -184,6 +187,7 @@ export function calculatePlanAlternatives({
     simulations,
     goalAmount: g,
     startYear,
+    stepUpPct,
   });
   const horizonProb = horizonSim.probabilityOfSuccess ?? baseProb;
   const horizonPercent = Math.round(horizonProb * 100);
@@ -199,6 +203,7 @@ export function calculatePlanAlternatives({
     simulations,
     goalAmount: newGoal,
     startYear,
+    stepUpPct,
   });
   const targetProb = targetSim.probabilityOfSuccess ?? baseProb;
   const targetPercent = Math.round(targetProb * 100);

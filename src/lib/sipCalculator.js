@@ -38,16 +38,44 @@ export function formatINR(value, options = {}) {
   return `${num < 0 ? "-" : ""}₹${formatted}`;
 }
 
-/**
- * Calculates SIP Future Value using monthly compounding formula:
- * FV = P × [ ((1 + i)^n − 1) / i ] × (1 + i)
- * where i = monthlyRate = annualRate / 12, n = number of months elapsed
- */
-export function calculateFutureValue(monthlyAmount, annualRate, months) {
+export function calculateFutureValue(monthlyAmount, annualRate, months, stepUpPct = 0) {
   if (monthlyAmount <= 0 || months <= 0) return 0;
-  const i = annualRate / 12;
-  if (i === 0) return monthlyAmount * months;
-  return monthlyAmount * (((1 + i) ** months - 1) / i) * (1 + i);
+  if (stepUpPct === 0) {
+    const i = annualRate / 12;
+    if (i === 0) return monthlyAmount * months;
+    return monthlyAmount * (((1 + i) ** months - 1) / i) * (1 + i);
+  } else {
+    let totalValue = 0;
+    let currentMonthlyAmount = monthlyAmount;
+    const i = annualRate / 12;
+    for (let m = 1; m <= months; m++) {
+      totalValue = (totalValue + currentMonthlyAmount) * (1 + i);
+      if (m % 12 === 0) {
+        currentMonthlyAmount = currentMonthlyAmount * (1 + stepUpPct);
+      }
+    }
+    return totalValue;
+  }
+}
+
+/**
+ * Calculates the total out-of-pocket money invested over a given number of months,
+ * taking into account annual step-up percentage increases.
+ */
+export function calculateTotalInvested(monthlyAmount, months, stepUpPct = 0) {
+  if (monthlyAmount <= 0 || months <= 0) return 0;
+  if (stepUpPct === 0) {
+    return monthlyAmount * months;
+  }
+  let total = 0;
+  let currentMonthlyAmount = monthlyAmount;
+  for (let m = 1; m <= months; m++) {
+    total += currentMonthlyAmount;
+    if (m % 12 === 0) {
+      currentMonthlyAmount = currentMonthlyAmount * (1 + stepUpPct);
+    }
+  }
+  return total;
 }
 
 /**
@@ -66,7 +94,7 @@ export function calculateFutureValue(monthlyAmount, annualRate, months) {
  * @param {number} params.annualRate   - expected annual return (e.g. 0.12 for 12%)
  * @returns {number} required monthly SIP amount, rounded to the nearest ₹10
  */
-export function calculateRequiredSip({ goalAmount = 0, years = 0, annualRate = 0.12 }) {
+export function calculateRequiredSip({ goalAmount = 0, years = 0, annualRate = 0.12, stepUpPct = 0 }) {
   const fv = Number(goalAmount);
   const y = Number(years);
   const rate = Number(annualRate);
@@ -76,13 +104,7 @@ export function calculateRequiredSip({ goalAmount = 0, years = 0, annualRate = 0
   }
 
   const n = y * 12;
-  const i = rate / 12;
-
-  if (i === 0) {
-    return Math.round((fv / n) / 10) * 10;
-  }
-
-  const factor = (((1 + i) ** n - 1) / i) * (1 + i);
+  const factor = calculateFutureValue(1, rate, n, stepUpPct);
   if (factor <= 0) return 0;
 
   const monthlyRequired = fv / factor;
@@ -112,6 +134,7 @@ export function calculateSipProjection({
   downsideRate = 0.07,
   stepYears = 2,
   startYear = new Date().getFullYear(),
+  stepUpPct = 0,
 }) {
   const p = Number(monthlyAmount);
   const y = Number(years);
@@ -119,8 +142,8 @@ export function calculateSipProjection({
   if (p <= 0 || y <= 0 || isNaN(p) || isNaN(y)) {
     return {
       points: [
-        { year: startYear, best: 0, downside: 0 },
-        { year: startYear + Math.max(1, Math.round(y || 1)), best: 0, downside: 0 },
+        { year: startYear, best: 0, downside: 0, invested: 0 },
+        { year: startYear + Math.max(1, Math.round(y || 1)), best: 0, downside: 0, invested: 0 },
       ],
       bestFinal: 0,
       downsideFinal: 0,
@@ -141,17 +164,19 @@ export function calculateSipProjection({
 
   for (const t of sortedCheckpoints) {
     const months = t * 12;
-    const best = Math.round(calculateFutureValue(p, bestRate, months));
-    const downside = Math.round(calculateFutureValue(p, downsideRate, months));
+    const best = Math.round(calculateFutureValue(p, bestRate, months, stepUpPct));
+    const downside = Math.round(calculateFutureValue(p, downsideRate, months, stepUpPct));
+    const invested = Math.round(calculateTotalInvested(p, months, stepUpPct));
     points.push({
       year: startYear + t,
       best,
       downside,
+      invested,
     });
   }
 
-  const bestFinal = Math.round(calculateFutureValue(p, bestRate, y * 12));
-  const downsideFinal = Math.round(calculateFutureValue(p, downsideRate, y * 12));
+  const bestFinal = Math.round(calculateFutureValue(p, bestRate, y * 12, stepUpPct));
+  const downsideFinal = Math.round(calculateFutureValue(p, downsideRate, y * 12, stepUpPct));
 
   return {
     points,
@@ -187,6 +212,7 @@ export function calculateReverseSipProjection({
   downsideRate = 0.07,
   stepYears = 2,
   startYear = new Date().getFullYear(),
+  stepUpPct = 0,
 }) {
   const goal = Number(goalAmount);
   const y = Number(years);
@@ -195,11 +221,13 @@ export function calculateReverseSipProjection({
     goalAmount: goal,
     years: y,
     annualRate: bestRate,
+    stepUpPct,
   });
   const requiredSipDownside = calculateRequiredSip({
     goalAmount: goal,
     years: y,
     annualRate: downsideRate,
+    stepUpPct,
   });
 
   if (goal <= 0 || y <= 0 || isNaN(goal) || isNaN(y)) {
@@ -209,8 +237,8 @@ export function calculateReverseSipProjection({
       bestFinal: 0,
       downsideFinal: 0,
       points: [
-        { year: startYear, best: 0, downside: 0 },
-        { year: startYear + Math.max(1, Math.round(y || 1)), best: 0, downside: 0 },
+        { year: startYear, best: 0, downside: 0, invested: 0 },
+        { year: startYear + Math.max(1, Math.round(y || 1)), best: 0, downside: 0, invested: 0 },
       ],
     };
   }
@@ -227,12 +255,14 @@ export function calculateReverseSipProjection({
 
   for (const t of sortedCheckpoints) {
     const months = t * 12;
-    const best = Math.round(calculateFutureValue(requiredSipBest, bestRate, months));
-    const downside = Math.round(calculateFutureValue(requiredSipDownside, downsideRate, months));
+    const best = Math.round(calculateFutureValue(requiredSipBest, bestRate, months, stepUpPct));
+    const downside = Math.round(calculateFutureValue(requiredSipDownside, downsideRate, months, stepUpPct));
+    const invested = Math.round(calculateTotalInvested(requiredSipBest, months, stepUpPct));
     points.push({
       year: startYear + t,
       best,
       downside,
+      invested,
     });
   }
 

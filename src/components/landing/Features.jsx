@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { Link } from "react-router-dom";
 import {
   PiTarget,
   PiShieldWarning,
@@ -17,6 +18,7 @@ const FEATURES = [
     description:
       "Understand whether your investment strategy and monthly SIP actually match your target timeframe and required corpus.",
     tag: "Target Fit",
+    slug: "goal-alignment",
   },
   {
     icon: PiShieldWarning,
@@ -24,6 +26,7 @@ const FEATURES = [
     description:
       "Discover how you'd react when a 20% drawdown strikes, ensuring your portfolio asset mix won't panic you out of compounding.",
     tag: "Drawdown Proof",
+    slug: "risk-reality",
   },
   {
     icon: PiHeartbeat,
@@ -31,6 +34,7 @@ const FEATURES = [
     description:
       "Measure consistency and affordability so your monthly commitment is sustainable without disrupting everyday life.",
     tag: "Sustainability",
+    slug: "sip-health",
   },
   {
     icon: PiSparkle,
@@ -38,6 +42,7 @@ const FEATURES = [
     description:
       "Get tailored, bias-free AI assessments that explain the exact trade-offs of increasing SIP vs. extending your investment runway.",
     tag: "Smart Engine",
+    slug: "personalized-insights",
   },
   {
     icon: PiChartLine,
@@ -45,6 +50,7 @@ const FEATURES = [
     description:
       "Stress-test against both historical bull runs and prolonged bear markets to see the realistic band of your final wealth.",
     tag: "Monte Carlo",
+    slug: "scenario-analysis",
   },
   {
     icon: PiCheckSquareOffset,
@@ -52,6 +58,7 @@ const FEATURES = [
     description:
       "Turn confusing financial jargon and abstract percentages into actionable, plain-English steps you can execute today.",
     tag: "Zero Jargon",
+    slug: "clear-decisions",
   },
 ];
 
@@ -113,10 +120,13 @@ function FeatureCard({ feature, index, inView }) {
         </p>
       </div>
 
-      <div className="mt-5 flex items-center gap-1 text-xs font-medium text-marigold-600 dark:text-marigold-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+      <Link
+        to={`/features#${feature.slug}`}
+        className="mt-5 flex items-center gap-1 text-xs font-medium text-marigold-600 dark:text-marigold-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:gap-2"
+      >
         <span>Explore feature</span>
         <span>→</span>
-      </div>
+      </Link>
     </div>
   );
 }
@@ -125,7 +135,7 @@ export default function Features() {
   const [ref, inView] = useInView();
 
   return (
-    <section id="features" ref={ref} className="py-20 sm:py-28 relative">
+    <section id="features" ref={ref} className="py-12 sm:py-16 relative">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mx-auto max-w-2xl text-center">

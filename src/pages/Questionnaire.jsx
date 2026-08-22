@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   PiArrowRight,
@@ -6,9 +6,12 @@ import {
   PiCheckCircle,
   PiTrendDown,
   PiPulse,
+  PiSparkle,
+  PiShieldCheck,
+  PiChartLineUp,
+  PiCpu,
 } from "react-icons/pi";
 import { cn } from "../lib/utils";
-import PulseLine from "../components/PulseLine";
 import ThemeToggle from "../components/ThemeToggle";
 import { computeRiskProfile } from "../lib/riskProfiler";
 
@@ -305,19 +308,69 @@ export default function Questionnaire() {
     if (step > 0) setStep((s) => s - 1);
   }, [step]);
 
-  /* ── Loading State (§3.3) ── */
+  // ── Enter key → advance on ALL step types ──
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Enter" && canAdvance && !loading) {
+        e.preventDefault();
+        handleNext();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [canAdvance, loading, handleNext]);
+
+  /* ── Loading State (High-Tech Engine Animation) ── */
   if (loading) {
+    const progressPercent = Math.min(100, Math.round(((loadingMsg + 1) / LOADING_MESSAGES.length) * 100));
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center bg-paper-50 px-6 dark:bg-ink-900 transition-colors">
-        <div className="w-full max-w-xs">
-          <PulseLine animate="loop" color="#E8A33D" />
+        <div className="relative flex flex-col items-center max-w-sm text-center">
+          
+          {/* Outer glowing pulsing orb */}
+          <div className="relative mb-8 flex h-24 w-24 items-center justify-center">
+            <div className="absolute inset-0 animate-ping rounded-full bg-marigold-500/20 duration-1000" />
+            <div className="absolute -inset-2 animate-spin rounded-full border-2 border-dashed border-marigold-500/40" style={{ animationDuration: "8s" }} />
+            <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl bg-ink-900 dark:bg-ink-800 text-marigold-500 shadow-xl border border-marigold-500/30">
+              <PiCpu className="text-4xl animate-pulse" />
+            </div>
+          </div>
+
+          {/* Engine Status Badge */}
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-marigold-500/30 bg-marigold-500/10 px-3.5 py-1 text-xs font-semibold text-marigold-600 dark:text-marigold-400">
+            <PiSparkle className="animate-spin text-sm" style={{ animationDuration: "3s" }} />
+            <span>NIVESH REALITY ENGINE v2.0</span>
+          </div>
+
+          {/* Dynamic Loading Step Text */}
+          <h2 key={loadingMsg} className="animate-fade-in text-lg sm:text-xl font-bold text-ink-900 dark:text-paper-50 tracking-tight min-h-[3.5rem] flex items-center justify-center">
+            {LOADING_MESSAGES[loadingMsg]}
+          </h2>
+
+          {/* Animated Progress Bar */}
+          <div className="mt-4 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-ink-800 h-2 shadow-inner">
+            <div
+              className="h-full bg-gradient-to-r from-marigold-500 to-banyan-500 transition-all duration-700 ease-out rounded-full"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+          <div className="mt-2 flex w-full justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            <span>MONTE CARLO (1000 PASSES)</span>
+            <span>{progressPercent}%</span>
+          </div>
+
+          {/* Live Feature Badges */}
+          <div className="mt-8 grid grid-cols-2 gap-2 text-left text-xs">
+            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-white/10 bg-paper-100/60 dark:bg-ink-800/60 px-3 py-2 text-slate-700 dark:text-slate-300">
+              <PiChartLineUp className="text-banyan-500 shrink-0" />
+              <span className="truncate">Step-Up Projections</span>
+            </div>
+            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-white/10 bg-paper-100/60 dark:bg-ink-800/60 px-3 py-2 text-slate-700 dark:text-slate-300">
+              <PiShieldCheck className="text-kumkum-500 shrink-0" />
+              <span className="truncate">Drawdown Stress Test</span>
+            </div>
+          </div>
         </div>
-        <p
-          key={loadingMsg}
-          className="animate-fade-in mt-8 text-base font-medium text-slate-500 dark:text-paper-100/60"
-        >
-          {LOADING_MESSAGES[loadingMsg]}
-        </p>
       </div>
     );
   }
@@ -355,15 +408,13 @@ export default function Questionnaire() {
           </button>
         )}
 
-        <div className="flex items-center gap-3">
-          <ThemeToggle className="border border-slate-200 text-slate-500 hover:text-ink-900 hover:bg-paper-100 dark:border-ink-600 dark:text-paper-50/60 dark:hover:text-paper-50 dark:hover:bg-ink-700" />
-          <div className="flex items-center gap-2 text-ink-900 dark:text-paper-50">
-            <PiPulse className="text-2xl text-marigold-500" />
-            <span className="text-xl font-semibold tracking-tight">
-              Nivesh
-            </span>
+          <div className="flex items-center gap-3">
+            <ThemeToggle className="border border-slate-200 text-slate-500 hover:text-ink-900 hover:bg-paper-100 dark:border-ink-600 dark:text-paper-50/60 dark:hover:text-paper-50 dark:hover:bg-ink-700" />
+            <div className="flex items-center gap-2 text-ink-900 dark:text-paper-50">
+              <PiPulse className="text-2xl text-marigold-500" />
+              <span className="text-xl font-semibold tracking-tight">Nivesh</span>
+            </div>
           </div>
-        </div>
       </header>
 
       {/* ── Main content ── */}
@@ -462,16 +513,16 @@ export default function Questionnaire() {
                       type="button"
                       onClick={() => handleSelect(opt)}
                       className={cn(
-                        "relative flex items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-medium transition-all duration-150 tabular-nums",
+                        "flex items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-medium transition-all duration-150 tabular-nums",
                         isSelected
                           ? "border-2 border-marigold-500 bg-marigold-500/5 text-ink-900 dark:text-paper-50"
                           : "border border-slate-200 bg-paper-50 text-ink-900 hover:bg-paper-100 dark:border-ink-600 dark:bg-ink-700 dark:text-paper-50 dark:hover:bg-ink-600"
                       )}
                     >
-                      {opt}
                       {isSelected && (
-                        <PiCheckCircle className="absolute right-2.5 top-2.5 text-base text-marigold-500" />
+                        <PiCheckCircle className="shrink-0 text-base text-marigold-500" />
                       )}
+                      {opt}
                     </button>
                   );
                 })}
@@ -507,16 +558,16 @@ export default function Questionnaire() {
                     type="button"
                     onClick={() => handleSelect(opt)}
                     className={cn(
-                      "relative flex items-center justify-center gap-2 rounded-2xl px-4 py-4 text-sm font-medium transition-all duration-150",
+                      "flex items-center justify-center gap-2 rounded-2xl px-4 py-4 text-sm font-medium transition-all duration-150",
                       isSelected
                         ? "border-2 border-marigold-500 bg-marigold-500/5 text-ink-900 dark:text-paper-50"
                         : "border border-slate-200 bg-paper-50 text-ink-900 hover:bg-paper-100 dark:border-ink-600 dark:bg-ink-700 dark:text-paper-50 dark:hover:bg-ink-600"
                     )}
                   >
-                    {opt}
                     {isSelected && (
-                      <PiCheckCircle className="absolute right-2.5 top-2.5 text-base text-marigold-500" />
+                      <PiCheckCircle className="shrink-0 text-base text-marigold-500" />
                     )}
+                    {opt}
                   </button>
                 );
               })}
@@ -524,21 +575,33 @@ export default function Questionnaire() {
           )}
         </div>
 
-        {/* Next / Finish */}
-        <button
-          type="button"
-          onClick={handleNext}
-          disabled={!canAdvance}
-          className={cn(
-            "mt-12 inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-semibold transition-all",
-            canAdvance
-              ? "bg-marigold-500 text-ink-900 shadow-lg shadow-marigold-500/20 hover:bg-marigold-600"
-              : "cursor-not-allowed bg-slate-200 text-slate-500 dark:bg-ink-600 dark:text-paper-100/40"
+        {/* Next / Finish & Back Buttons */}
+        <div className="mt-12 flex items-center justify-center gap-4">
+          {step > 0 && (
+            <button
+              type="button"
+              onClick={handleBack}
+              className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-6 py-3 text-sm font-semibold text-ink-900 transition-all hover:bg-paper-100 dark:border-ink-600 dark:text-paper-50 dark:hover:bg-ink-700 cursor-pointer"
+            >
+              <PiArrowLeft className="text-base" />
+              Back
+            </button>
           )}
-        >
-          {step === total - 1 ? "See my results" : "Next"}
-          <PiArrowRight />
-        </button>
+          <button
+            type="button"
+            onClick={handleNext}
+            disabled={!canAdvance}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-semibold transition-all cursor-pointer",
+              canAdvance
+                ? "bg-marigold-500 text-ink-900 shadow-lg shadow-marigold-500/20 hover:bg-marigold-600"
+                : "cursor-not-allowed bg-slate-200 text-slate-500 dark:bg-ink-600 dark:text-paper-100/40"
+            )}
+          >
+            {step === total - 1 ? "See my results" : "Next"}
+            <PiArrowRight className="text-base" />
+          </button>
+        </div>
       </section>
     </div>
   );
