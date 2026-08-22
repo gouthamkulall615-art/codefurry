@@ -49,6 +49,9 @@ Nivesh is a web-based financial planning application designed for Indian retail 
 
 ```
 Nivesh/
+├── api/                        # Vercel serverless functions (secure backend proxy)
+│   ├── chat.js                 # Gemini chat completion proxy for Nivesh Sathi
+│   └── narrative.js            # Gemini plan narrative generation proxy
 ├── public/                     # Static assets
 ├── src/
 │   ├── assets/                 # Application images and media
@@ -151,7 +154,7 @@ The application requires the following variables configured in `.env`:
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | Yes | Firebase Cloud Messaging sender ID |
 | `VITE_FIREBASE_APP_ID` | Yes | Firebase Web Application ID |
 | `VITE_FIREBASE_MEASUREMENT_ID` | No | Google Analytics measurement ID for Firebase |
-| `VITE_GEMINI_API_KEY` | Yes | Google Gemini API key used by the Nivesh Sathi chat assistant |
+| `GEMINI_API_KEY` | Yes | Google Gemini API key used server-side by `/api/chat` and `/api/narrative` serverless functions |
 | `VITE_API_URL` | No | Base URL for the optional backend API (defaults to `/api`) |
 
 ## Available Scripts
@@ -178,4 +181,10 @@ The following scripts are defined in `package.json`:
 | `/terms` | `TermsOfService.jsx` | Terms of service and disclaimer notices |
 | `/cookies` | `Cookies.jsx` | Cookie usage policy and settings explanation |
 | `/help` | `Landing.jsx` | Help center redirect |
+
+## Known Limitations
+
+- **Client-Side Plan Persistence**: Active questionnaire answers and plan settings are persisted primarily in browser `localStorage` (`nivesh_sip_answers`) rather than a remote database. Clearing browser cache resets the plan state.
+- **Serverless API Execution**: The `/api/chat` and `/api/narrative` serverless functions run automatically on Vercel deployments. For local full-stack development with API routes, run `vercel dev` instead of standalone `npm run dev`.
+- **Simulated Market Distributions**: Monte Carlo simulations and return assumptions are statistical approximations based on historical parameters and do not account for real-time asset class movements, expense ratios, or tax liabilities.
 

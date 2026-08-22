@@ -1,12 +1,9 @@
 /**
- * Nivesh Sathi — Gemini integration
+ * Nivesh Sathi — Chatbot client integration
  *
- * Uses the same VITE_GEMINI_API_KEY and direct-browser call pattern as
- * src/lib/gemini.js (the Results page narrative). For production / open-source
- * deployments, move the key to a server-side proxy so it never ships to the client.
+ * Proxies all requests to the /api/chat serverless endpoint,
+ * keeping the Gemini API key secure on the server.
  */
-
-const GEMINI_MODEL = "gemini-3.6-flash";
 
 /**
  * Builds the system instruction for Nivesh Sathi.
@@ -80,59 +77,32 @@ export function extractPlanContext(raw) {
 }
 
 /**
- * Calls the Gemini API with the Nivesh Sathi system prompt and current message history.
+ * Calls the serverless /api/chat endpoint with message history and plan context.
  * @param {Array<{role: "user"|"assistant", content: string}>} messages
  * @param {object|null} context - Plan context (use extractPlanContext first)
  * @returns {Promise<string>} - Assistant reply text
  */
 export async function callNiveshSathi(messages, context) {
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-
-  if (!apiKey) {
-    return "\u26a0\ufe0f Gemini API key is not configured. Add VITE_GEMINI_API_KEY to your .env file to use Nivesh Sathi.";
-  }
-
-  const systemInstruction = buildSystemPrompt(context);
-
-  const contents = messages.map((m) => ({
-    role: m.role === "assistant" ? "model" : "user",
-    parts: [{ text: m.content }],
-  }));
-
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
-    console.log("[NiveshSathi] Gemini request URL:", url.replace(apiKey, "<key>"));
-    const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents,
-          generationConfig: {
-            maxOutputTokens: 800,
-            temperature: 0.7,
-          },
-        }),
-      },
-    );
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messages,
+        context,
+      }),
+    });
 
     const data = await response.json();
-    console.log("[NiveshSathi] Gemini raw response:", data);
 
     if (data.error) {
-      console.error("Gemini API error:", data.error);
-      return "Sorry, I ran into an error connecting to the AI. Please try again in a moment.";
+      console.error("Nivesh Sathi server error:", data.error);
+      return "Sorry, I ran into an issue getting a response. Please try again in a moment.";
     }
 
-    console.log("[NiveshSathi] Finish reason:", data.candidates?.[0]?.finishReason);
-
-    // Join all parts in case Gemini splits the response across multiple content parts
-    const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") ?? null;
-    if (text) return text.trim();
-
-    return "Sorry, I couldn't process that. Please try rephrasing your question.";
+    return data.reply || "Sorry, I couldn't process that. Please try rephrasing your question.";
   } catch (err) {
-    console.error("Nivesh Sathi fetch error:", err);
+    console.error("Nivesh Sathi network error:", err);
     return "Sorry, I ran into a network error. Please check your connection and try again.";
   }
 }
