@@ -10,7 +10,6 @@ import {
 import { cn } from "../lib/utils";
 import PulseLine from "../components/PulseLine";
 import ThemeToggle from "../components/ThemeToggle";
-import BackButton from "../components/BackButton";
 import { computeRiskProfile } from "../lib/riskProfiler";
 
 /* ─────────────────────────────────────────────────────

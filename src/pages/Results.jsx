@@ -37,7 +37,7 @@ import {
   formatINR,
 } from "../lib/sipCalculator";
 import { runMonteCarloSimulation } from "../lib/monteCarloSimulator";
-import { generateNarrative } from "../lib/gemini";
+import { generateNarrative } from "../lib/narrativeGenerator";
 import { calculatePlanAlternatives } from "../lib/planOptimizer";
 import { computeRiskProfile } from "../lib/riskProfiler";
 
@@ -138,10 +138,6 @@ export default function Results() {
   const [previewLever, setPreviewLever] = useState(null);
   const [appliedFeedback, setAppliedFeedback] = useState("");
 
-  const [aiNarrative, setAiNarrative] = useState("");
-  const [aiLanguage, setAiLanguage] = useState("English");
-  const [aiLoading, setAiLoading] = useState(false);
-
   // 1. Manage active plan in state so "Apply this change" works seamlessly
   const [answers, setAnswers] = useState(() => {
     if (location.state && Object.keys(location.state).length > 0) {
@@ -197,31 +193,22 @@ export default function Results() {
       : (answers.monthlyAmount || 5000);
   }, [answers, isReverse, requiredSipBest]);
 
-  useEffect(() => {
-    if (!answers) return;
-    
-    let isMounted = true;
-    const fetchAI = async () => {
-      setAiLoading(true);
-      const dataForAI = {
-        ...answers,
-        monthlyAmount: effectiveMonthly,
-        bestCorpus: bestFinal,
-        downCorpus: downsideFinal
-      };
-      const text = await generateNarrative(dataForAI, aiLanguage);
-      if (isMounted) {
-        setAiNarrative(text);
-        setAiLoading(false);
-      }
-    };
-    
-    fetchAI();
-    
-    return () => {
-      isMounted = false;
-    };
-  }, [answers, aiLanguage, effectiveMonthly, bestFinal, downsideFinal]);
+  // 4. Deterministic Plain-Language Narrative
+  const narrative = useMemo(() => {
+    if (!answers) return "";
+    return generateNarrative({
+      mode: answers.mode,
+      goalLabel: answers.goalLabel,
+      years: answers.years,
+      riskLanguage: answers.riskLanguage,
+      bestFinal,
+      downsideFinal,
+      goalAmount: answers.goalAmount,
+      monthlyAmount: effectiveMonthly,
+      requiredSipBest,
+      requiredSipDownside,
+    });
+  }, [answers, effectiveMonthly, bestFinal, downsideFinal, requiredSipBest, requiredSipDownside]);
 
   // ── Multi-Factor Risk Assessment ──
   const riskAssessment = useMemo(() => {
@@ -271,6 +258,13 @@ export default function Results() {
       band25_75: Math.max(0, p.p75 - p.p25),
     }));
   }, [monteCarloData.points]);
+
+  const probPercent = useMemo(() => {
+    if (monteCarloData.probabilityOfSuccess === null || monteCarloData.probabilityOfSuccess === undefined) {
+      return 80;
+    }
+    return Math.round(monteCarloData.probabilityOfSuccess * 100);
+  }, [monteCarloData.probabilityOfSuccess]);
 
   // 5. "Fix My Plan" Optimization Alternatives (memoized)
   const alternatives = useMemo(() => {
@@ -334,27 +328,6 @@ export default function Results() {
   }
 
   const targetYear = new Date().getFullYear() + (answers.years || 5);
-  const goalAmount = answers.goalAmount || 1;
-  const pctOfTarget = Math.round((downsideFinal / goalAmount) * 100);
-  const riskLanguage = answers.riskLanguage || "you'd feel uneasy but hold steady";
-  const goalLabel = answers.goalLabel || "financial goal";
-
-  const simpleNarrative = isReverse
-    ? `To reach your ${formatINR(answers.goalAmount)} goal in ${answers.years} years, you'll need to invest between ${formatINR(requiredSipBest)} and ${formatINR(requiredSipDownside)} per month, depending on how the market performs.`
-    : `Since you said ${riskLanguage}, this SIP fits your "${goalLabel}" goal well. Your downside scenario still leaves you within ${pctOfTarget}% of your target — ${
-        pctOfTarget >= 80
-          ? "that's a strong position."
-          : "you may want to increase your monthly SIP to close the gap."
-      }`;
-
-  const fanFinalMedian = monteCarloData.points[monteCarloData.points.length - 1]?.p50 ?? 0;
-  const probPercent = Math.round((monteCarloData.probabilityOfSuccess ?? 0.8) * 100);
-
-  const fanNarrative = `Across 1,000 simulated market cycles, the median outcome yields ${formatINR(
-    fanFinalMedian
-  )} by ${targetYear}. Under these simulation assumptions, an estimated ${probPercent}% of scenarios reached your ${formatINR(
-    answers.goalAmount
-  )} target.`;
 
   /* Dynamic theme-aware colors */
   const gridColor = isDark ? "rgba(239,235,226,0.08)" : "#E2E1DC";
@@ -716,12 +689,14 @@ export default function Results() {
                   />
 
                   <Area
+                    key="simple-area-best"
                     type="monotone"
                     dataKey="best"
                     stroke="none"
                     fill="url(#bestGrad)"
                   />
                   <Area
+                    key="simple-area-downside"
                     type="monotone"
                     dataKey="downside"
                     stroke="none"
@@ -729,6 +704,7 @@ export default function Results() {
                   />
 
                   <Line
+                    key="simple-line-best"
                     type="monotone"
                     dataKey="best"
                     name="Best case"
@@ -743,6 +719,7 @@ export default function Results() {
                     activeDot={{ r: 5, fill: "#2F6F5E" }}
                   />
                   <Line
+                    key="simple-line-downside"
                     type="monotone"
                     dataKey="downside"
                     name="Downside"
@@ -800,6 +777,7 @@ export default function Results() {
 
                   {/* Invisible base for outer band (p10..p90) */}
                   <Area
+                    key="fan-area-p10"
                     type="monotone"
                     dataKey="p10"
                     stackId="outer"
@@ -809,6 +787,7 @@ export default function Results() {
                   />
                   {/* Outer band */}
                   <Area
+                    key="fan-area-band10-90"
                     type="monotone"
                     dataKey="band10_90"
                     stackId="outer"
@@ -820,6 +799,7 @@ export default function Results() {
 
                   {/* Invisible base for inner band (p25..p75) */}
                   <Area
+                    key="fan-area-p25"
                     type="monotone"
                     dataKey="p25"
                     stackId="inner"
@@ -829,6 +809,7 @@ export default function Results() {
                   />
                   {/* Inner band */}
                   <Area
+                    key="fan-area-band25-75"
                     type="monotone"
                     dataKey="band25_75"
                     stackId="inner"
@@ -840,6 +821,7 @@ export default function Results() {
 
                   {/* Median line */}
                   <Line
+                    key="fan-line-p50"
                     type="monotone"
                     dataKey="p50"
                     name="Median (50th percentile)"
@@ -972,50 +954,18 @@ export default function Results() {
           </div>
         </div>
 
-        {/* ── "Nivesh says" card (AI Narrative) ── */}
+        {/* ── "Nivesh says" card ── */}
         <div
           className="animate-slide-up mt-8 rounded-2xl border-l-4 border-marigold-500 bg-paper-100 p-6 shadow-card dark:bg-ink-700 dark:shadow-card-dark"
           style={{ animationDelay: "450ms" }}
         >
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2 text-marigold-600">
-              <PiSparkle className="text-lg" />
-              <span className="text-xs font-semibold uppercase tracking-wider">Nivesh says (AI Analysis)</span>
-            </div>
-            
-            <div className="flex items-center bg-white dark:bg-ink-800 rounded-lg p-1 border border-slate-200 dark:border-ink-600 print:hidden">
-              <button
-                onClick={() => setAiLanguage("English")}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                  aiLanguage === "English" 
-                    ? "bg-marigold-100 text-marigold-700 dark:bg-marigold-500/20 dark:text-marigold-400" 
-                    : "text-slate-500 hover:text-ink-900 dark:text-slate-400 dark:hover:text-paper-50"
-                }`}
-              >
-                EN
-              </button>
-              <button
-                onClick={() => setAiLanguage("Hindi")}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                  aiLanguage === "Hindi" 
-                    ? "bg-marigold-100 text-marigold-700 dark:bg-marigold-500/20 dark:text-marigold-400" 
-                    : "text-slate-500 hover:text-ink-900 dark:text-slate-400 dark:hover:text-paper-50"
-                }`}
-              >
-                HI
-              </button>
-            </div>
+          <div className="flex items-center gap-2 text-marigold-600 mb-3">
+            <PiSparkle className="text-lg" />
+            <span className="text-xs font-semibold uppercase tracking-wider">Nivesh says</span>
           </div>
           
-          <div className="animate-fade-in mt-3 text-base leading-relaxed font-normal text-ink-800 md:text-lg dark:text-paper-100/80 min-h-[80px]">
-            {aiLoading ? (
-              <div className="flex items-center gap-3 text-slate-500 dark:text-slate-400 text-sm h-full pt-4">
-                <div className="h-4 w-4 rounded-full border-2 border-marigold-500 border-t-transparent animate-spin"></div>
-                Analyzing your risk and projections...
-              </div>
-            ) : (
-              <p>&ldquo;{aiNarrative || (chartView === "fan" ? fanNarrative : simpleNarrative)}&rdquo;</p>
-            )}
+          <div className="animate-fade-in mt-3 text-base leading-relaxed font-normal text-ink-800 md:text-lg dark:text-paper-100/90">
+            <p>&ldquo;{narrative}&rdquo;</p>
           </div>
         </div>
 
