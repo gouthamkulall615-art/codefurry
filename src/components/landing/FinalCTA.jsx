@@ -4,7 +4,7 @@ import MagneticButton from "../MagneticButton";
 
 export default function FinalCTA() {
   return (
-    <section className="py-20 sm:py-28 relative overflow-hidden">
+    <section className="py-12 sm:py-16 relative overflow-hidden">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="relative rounded-3xl border border-slate-200/80 dark:border-white/10 bg-gradient-to-b from-paper-100 to-paper-50 dark:from-ink-900 dark:to-ink-950 p-8 sm:p-14 lg:p-20 text-center shadow-2xl overflow-hidden">
           {/* Subtle Ambient Radial Glow */}

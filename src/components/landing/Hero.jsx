@@ -115,13 +115,7 @@ export default function Hero() {
               </a>
             </div>
 
-            {/* Trust Indicator */}
-            <div className="mt-8 flex items-center gap-2.5 text-xs font-normal text-slate-500 dark:text-slate-400">
-              <div className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200/60 dark:bg-ink-800 text-slate-600 dark:text-slate-300">
-                <PiLockKey className="text-xs" />
-              </div>
-              <span>Trusted by investors making smarter investment decisions · 100% private</span>
-            </div>
+
           </div>
 
           {/* ── Right Column: Dashboard Mockup (5 cols on lg) ── */}

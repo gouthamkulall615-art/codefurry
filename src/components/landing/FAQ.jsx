@@ -27,7 +27,7 @@ export default function FAQ() {
   const [ref, inView] = useInView();
 
   return (
-    <section id="faq" ref={ref} className="py-20 sm:py-28 relative">
+    <section id="faq" ref={ref} className="py-12 sm:py-16 relative">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-paper-100 dark:bg-ink-900 border border-slate-200 dark:border-white/10 px-3.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-300">

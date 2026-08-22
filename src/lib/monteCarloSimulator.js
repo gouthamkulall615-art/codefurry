@@ -45,6 +45,7 @@ export function runMonteCarloSimulation({
   simulations = 1000,
   goalAmount,
   startYear = new Date().getFullYear(),
+  stepUpPct = 0,
 }) {
   const p = Number(monthlyAmount);
   const y = Number(years);
@@ -82,8 +83,9 @@ export function runMonteCarloSimulation({
       // Floor return to avoid runaway negative values
       const clampedR = Math.max(-0.9, r);
       const i = clampedR / 12;
+      const currentP = p * ((1 + stepUpPct) ** (t - 1));
       const yearContrib =
-        i === 0 ? p * 12 : p * (((1 + i) ** 12 - 1) / i) * (1 + i);
+        i === 0 ? currentP * 12 : currentP * (((1 + i) ** 12 - 1) / i) * (1 + i);
       const yearCompound = (1 + i) ** 12;
 
       balance = Math.max(0, balance * yearCompound + yearContrib);

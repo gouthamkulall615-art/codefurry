@@ -34,7 +34,7 @@ export default function HowItWorks() {
   const [ref, inView] = useInView();
 
   return (
-    <section id="how-it-works" ref={ref} className="py-20 sm:py-28 relative">
+    <section id="how-it-works" ref={ref} className="py-12 sm:py-16 relative">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mx-auto max-w-2xl text-center">
