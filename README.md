@@ -177,8 +177,3 @@ The following scripts are defined in `package.json`:
 | `/cookies` | `Cookies.jsx` | Cookie usage policy and settings explanation |
 | `/help` | `Landing.jsx` | Help center redirect |
 
-## Known Limitations
-
-- **Client-Side Plan Persistence**: Active questionnaire answers and plan settings are persisted primarily in browser `localStorage` (`nivesh_sip_answers`) rather than a remote database. Clearing browser cache resets the plan state.
-- **Client-Side API Key Usage**: In the current configuration, `VITE_GEMINI_API_KEY` is accessed directly in the browser by `niveshSathiPrompt.js` and `gemini.js`. For production deployments, this request should be routed through a backend proxy to prevent API key exposure.
-- **Simulated Market Distributions**: Monte Carlo simulations and return assumptions are statistical approximations based on historical parameters and do not account for real-time asset class movements, expense ratios, or tax liabilities.
