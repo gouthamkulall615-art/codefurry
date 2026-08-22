@@ -10,6 +10,7 @@ import NiveshSathi from "./components/NiveshSathi";
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
 const CookiePolicy = lazy(() => import("./pages/Cookies"));
+const InvestorTwin = lazy(() => import("./pages/InvestorTwin"));
 
 /**
  * App root — each page handles its own layout since the dark Landing hero,
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="login" element={<Login />} />
           <Route path="questionnaire" element={<Questionnaire />} />
           <Route path="results" element={<Results />} />
+          <Route path="investor-twin" element={<InvestorTwin />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/cookies" element={<CookiePolicy />} />

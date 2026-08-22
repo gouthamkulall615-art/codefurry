@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   PiTrendUp,
   PiArrowLeft,
+  PiArrowRight,
   PiShieldCheck,
   PiSparkle,
   PiArrowCounterClockwise,
@@ -374,14 +375,13 @@ export default function Results() {
       {/* ── Top bar ── */}
       <header className="flex items-center justify-between px-6 py-5 sm:px-10">
         <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
+          <Link
+            to="/"
             className="flex items-center gap-1.5 rounded-full border border-slate-200 px-4 py-2 text-xs font-medium text-ink-900 transition-colors hover:bg-paper-100 dark:border-ink-600 dark:text-paper-50 dark:hover:bg-ink-700 print:hidden"
           >
             <PiArrowLeft className="text-sm" />
-            Back
-          </button>
+            <span>Back</span>
+          </Link>
           <Link to="/" className="flex items-center gap-2.5 text-ink-900 dark:text-paper-50 print:hidden">
             <PiPulse className="text-2xl text-marigold-500" />
             <span className="text-xl font-semibold tracking-tight">
@@ -411,14 +411,28 @@ export default function Results() {
 
       {/* ── Content ── */}
       <main className="mx-auto max-w-3xl px-4 pb-16 pt-4 sm:px-8">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink-900 dark:text-paper-50">
-          {isReverse ? "Target Goal Plan, calculated" : "Your SIP, honestly assessed"}
-        </h1>
-        <p className="mt-2 text-sm font-normal text-slate-500 dark:text-paper-100/50">
-          {isReverse
-            ? `Here's what it takes to reach ${formatINR(answers.goalAmount)} in ${answers.years} years.`
-            : "Here's what the numbers say about your plan."}
-        </p>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink-900 dark:text-paper-50">
+              {isReverse ? "Target Goal Plan, calculated" : "Your SIP, honestly assessed"}
+            </h1>
+            <p className="mt-1.5 text-sm font-normal text-slate-500 dark:text-paper-100/50">
+              {isReverse
+                ? `Here's what it takes to reach ${formatINR(answers.goalAmount)} in ${answers.years} years.`
+                : "Here's what the numbers say about your plan."}
+            </p>
+          </div>
+
+          <Link
+            to="/investor-twin"
+            state={answers}
+            className="inline-flex items-center gap-2 rounded-full border border-marigold-500/40 bg-marigold-500/10 px-4 py-2 text-xs font-semibold text-marigold-600 dark:text-marigold-400 transition-all hover:bg-marigold-500/20 hover:scale-[1.02] shrink-0 self-start sm:self-auto shadow-sm"
+          >
+            <PiSparkle className="text-sm" />
+            <span>Meet your Investor Twin</span>
+            <PiArrowRight className="text-xs" />
+          </Link>
+        </div>
 
         {/* ── Stat Chips ── */}
         <div className="mt-8 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
