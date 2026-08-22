@@ -13,7 +13,7 @@ export default function CookiePolicy() {
       
       <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
         <div className="inline-flex items-center gap-2 rounded-full border border-marigold-500/30 bg-marigold-500/10 px-3.5 py-1.5 text-xs font-semibold text-marigold-600 dark:text-marigold-400 mb-6">
-          <span>Last Updated: October 2026</span>
+          <span>Last Updated: August 2026</span>
         </div>
         <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-ink-900 dark:text-paper-50 mb-8">
           Cookie Policy
