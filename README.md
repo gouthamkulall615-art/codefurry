@@ -1,190 +1,210 @@
-# Nivesh
+<div align="center">
 
-Nivesh is a web-based financial planning application designed for Indian retail investors to model Systematic Investment Plan (SIP) contributions. The application supports both forward wealth estimation (calculating future corpus from monthly contributions) and reverse goal planning (calculating required monthly contributions to reach a target corpus). It features a multi-factor risk profiling engine, a 1,000-scenario Monte Carlo probability simulator, an interactive plan optimizer, a year-by-year narrative simulation called Investor Twin, and an integrated educational chatbot assistant named Nivesh Sathi.
+```text
+███╗   ██╗██╗██╗   ██╗███████╗███████╗██╗  ██╗
+████╗  ██║██║██║   ██║██╔════╝██╔════╝██║  ██║
+██╔██╗ ██║██║██║   ██║█████╗  ███████╗███████║
+██║╚██╗██║██║╚██╗ ██╔╝██╔══╝  ╚════██║██╔══██║
+██║ ╚████║██║ ╚████╔╝ ███████╗███████║██║  ██║
+╚═╝  ╚═══╝╚═╝  ╚═══╝  ╚══════╝╚══════╝╚═╝  ╚═╝
+```
 
-## Features
+### **ನಿವೇಶ — Nivesh SIP Reality Check**
+*The premium digital portal for Indian retail investors to stress-test plans, model volatility, and align financial goals.*
 
-- **Dual-Mode SIP Planning**:
-  - Forward Mode: Calculates estimated wealth growth across conservative, moderate, and optimistic return scenarios for a fixed monthly SIP.
-  - Reverse Mode: Computes required monthly contributions to reach a specific financial goal within a targeted horizon.
-- **Multi-Factor Risk Profiling Engine**: Evaluates risk tolerance on a 0–100 scale using six weighted financial and behavioral dimensions (Investment Horizon, Market Drawdown Reaction, Emergency Fund Cushion, Investing Experience, Income Stability, and Age / Recovery Runway).
-- **Monte Carlo Fan Chart Simulation**: Simulates 1,000 market paths to project 10th, 25th, 50th (median), 75th, and 90th percentile portfolio distribution bands alongside an empirical goal probability calculation.
-- **Fix My Plan (Lever Optimization)**: Generates actionable alternative scenarios adjusting monthly SIP amount, timeline horizon, or target corpus when the baseline probability of reaching a goal is sub-optimal.
-- **Investor Twin (`/investor-twin`)**: A standalone narrative experience that transforms computed plan data into a step-by-step, year-by-year first-person story illustrating portfolio growth milestones and drawdown management.
-- **Deterministic Narrative Analysis**: Automatically generates plain-language summaries on the results dashboard tailored to the user's specific inputs and goal progress.
-- **Nivesh Sathi Floating Assistant**: In-app conversational AI widget powered by Google Gemini (gemini-3.6-flash) providing financial education and contextual answers about the user's active plan.
-- **Theme Support**: Complete Light and Dark theme implementations with custom color palettes and system theme persistence.
-- **User Authentication**: Firebase Authentication integration supporting email/password registration and Google OAuth sign-in.
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-12-FFCA28?style=flat-square&logo=firebase&logoColor=black)
+![Gemini AI](https://img.shields.io/badge/Gemini_AI-1.5_Flash-4285F4?style=flat-square&logo=google-gemini&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+![Monte Carlo](https://img.shields.io/badge/Simulations-1,000_Passes-9B5DE5?style=flat-square)
+![Languages](https://img.shields.io/badge/Languages-EN-blue?style=flat-square)
 
-## Tech Stack
+</div>
 
-### Production Dependencies
+---
 
-| Package | Version | Purpose |
-| :--- | :--- | :--- |
-| `react` | `^19.2.8` | Core UI library |
-| `react-dom` | `^19.2.8` | DOM renderer for React |
-| `react-router-dom` | `^7.18.2` | Client-side routing |
-| `recharts` | `^3.10.1` | Financial chart visualization (ComposedChart, Area, Line) |
-| `firebase` | `^12.18.0` | Authentication and user state management |
-| `react-icons` | `^5.7.0` | SVG icons (Phosphor Icons package) |
-| `lucide-react` | `^1.16.0` | Vector icon set for features and navigation UI |
-| `clsx` | `^2.1.1` | Utility for constructing className strings conditionally |
-| `tailwind-merge` | `^3.6.0` | Utility for merging Tailwind CSS classes safely |
+## 🎯 What is Nivesh?
 
-### Development Dependencies
+**Nivesh** (ನಿವೇಶ) means *investment* or *foundation*. It is a high-fidelity, interactive civic-fintech web application engineered to bridge the gap between abstract compound interest formulas and real-world market volatility. 
 
-| Package | Version | Purpose |
-| :--- | :--- | :--- |
-| `vite` | `^8.2.0` | Frontend build tool and development server |
-| `@vitejs/plugin-react` | `^6.0.4` | Fast Refresh and JSX transformation for React |
-| `tailwindcss` | `^4.3.3` | Utility-first CSS framework |
-| `@tailwindcss/vite` | `^4.3.3` | Vite plugin for Tailwind CSS v4 |
-| `oxlint` | `^1.75.0` | Static code analysis and linting |
-| `json-server` | `^1.0.0-beta.15` | Local mock REST API server |
-| `@types/react` | `^19.2.17` | TypeScript definitions for React |
-| `@types/react-dom` | `^19.2.3` | TypeScript definitions for React DOM |
+Traditional calculators present linear, static compounding graphs (e.g. "12% returns every year"). Nivesh stress-tests your SIP contributions against real-world drawdowns, runs Monte Carlo simulations to show P10 (pessimistic) and P90 (optimistic) bands, and optimizes timelines using annual step-ups.
 
-## Project Structure
+---
+
+## ✨ Features at a Glance
+
+### 👤 For Retail Investors
+| Feature | Description |
+|---|---|
+| 🎯 **Goal Alignment** | Checks if your monthly SIP actually matches your target timeframe and required corpus. |
+| 🛡️ **Risk Reality** | Simulates how your portfolio behaves during 20%, 35%, and 50% drawdowns, showing recovery windows. |
+| ❤️ **SIP Health** | Calculates affordability, sustainability, and consistency based on income, emergency funds, and EMI commitments. |
+| 📈 **Scenario Analysis** | Runs 1,000 Monte Carlo simulations using real return distributions to show P10, P50, and P90 outcomes. |
+| ☑️ **Clear Decisions** | Translates complex statistical charts into plain-English, prioritized action items. |
+| 📱 **Adaptive Sidebar** | Desktop-grade sidebar drawer for mobile navigation, featuring quick stats and real-time planning toggle. |
+
+### 🛠️ Core Calculation Engines
+| Module | Description |
+|---|---|
+| **Monte Carlo Simulator** | Generates 1,000 randomized return paths calibrated against market variance. |
+| **SIP Step-up Engine** | Models annual SIP increases (default 10%) to show the powerful compounding impact of rising incomes. |
+| **Milestone Timeline** | Tracks exit horizons and highlights the specific years you cross key financial goals. |
+| **Drawdown Emulator** | Calculates recovery paths to illustrate why retail investors panic-sell during corrections. |
+
+---
+
+## 🗂️ Project Structure
 
 ```
-Nivesh/
-├── api/                        # Vercel serverless functions (secure backend proxy)
-│   ├── chat.js                 # Gemini chat completion proxy for Nivesh Sathi
-│   └── narrative.js            # Gemini plan narrative generation proxy
-├── public/                     # Static assets
+codefurry/
+├── public/
+│   └── favicon.svg
 ├── src/
-│   ├── assets/                 # Application images and media
-│   ├── components/             # Reusable UI components
-│   │   ├── landing/            # Landing page sections (Hero, Features, FAQ, Footer, etc.)
-│   │   ├── BackButton.jsx      # Navigation back button component
-│   │   ├── CursorGlow.jsx      # Interactive background cursor effect
-│   │   ├── MagneticButton.jsx  # Interactive physics-based button wrapper
-│   │   ├── NiveshSathi.jsx     # Floating chat assistant UI and state
-│   │   ├── ProtectedRoute.jsx  # Route wrapper checking authentication state
-│   │   ├── PulseLine.jsx       # SVG loading animation component
-│   │   ├── ScrollToTop.jsx     # Route change scroll reset handler
-│   │   └── ThemeToggle.jsx     # Dark/Light mode toggle switch
+│   ├── assets/
+│   │   ├── logo-dark.png
+│   │   └── logo-light.png
+│   ├── components/
+│   │   ├── landing/
+│   │   │   ├── DashboardMockup.jsx   ← Interactive compounding & drawdown chart mockup
+│   │   │   ├── FAQ.jsx
+│   │   │   ├── Features.jsx          ← Six core modules preview card section
+│   │   │   ├── FinalCTA.jsx
+│   │   │   ├── Footer.jsx            ← Footer with newsletter sign-up action
+│   │   │   ├── Header.jsx            ← Header with Lucide-styled mobile drawer navigation
+│   │   │   ├── Hero.jsx
+│   │   │   ├── HowItWorks.jsx
+│   │   │   ├── MarqueeStrip.jsx
+│   │   │   └── ProductPreview.jsx
+│   │   ├── MilestoneTimeline.jsx    ← Results timeline component
+│   │   ├── NiveshSathi.jsx           ← Floating Gemini AI assistant chatbot widget
+│   │   ├── ProtectedRoute.jsx
+│   │   ├── PulseLine.jsx
+│   │   ├── ScrollToTop.jsx
+│   │   └── ThemeToggle.jsx
 │   ├── config/
-│   │   └── firebase.js         # Firebase app and auth initialization
-│   ├── lib/                    # Core calculation engines and utility modules
-│   │   ├── AuthContext.jsx     # Authentication context and custom hook
-│   │   ├── ThemeContext.jsx    # Theme provider and custom hook
-│   │   ├── engine.js           # Comprehensive investment calculation helpers
-│   │   ├── gemini.js           # Direct browser client for Gemini API calls
-│   │   ├── investorTwinNarrative.js # Narrative beat generator for Investor Twin
-│   │   ├── monteCarloSimulator.js   # 1,000-iteration Monte Carlo simulation math
-│   │   ├── narrativeGenerator.js    # Deterministic plain-language narrative engine
-│   │   ├── niveshSathiPrompt.js     # Nivesh Sathi prompt engineering & API handler
-│   │   ├── planOptimizer.js         # Fix My Plan alternative calculation engine
-│   │   ├── riskProfiler.js          # 6-factor weighted risk classification engine
-│   │   ├── sipCalculator.js         # Deterministic SIP and Reverse SIP math
-│   │   ├── useInView.js             # Intersection observer animation hook
-│   │   └── utils.js                 # Tailwind class merge helper
-│   ├── pages/                  # Route page components
-│   │   ├── Cookies.jsx         # Cookie policy page
-│   │   ├── InvestorTwin.jsx    # Investor Twin simulation page
-│   │   ├── Landing.jsx          # Public landing page
-│   │   ├── Login.jsx           # Sign in and registration page
-│   │   ├── PrivacyPolicy.jsx   # Privacy policy page
-│   │   ├── Questionnaire.jsx   # Multi-step goal and risk questionnaire
-│   │   ├── Results.jsx         # Projections, Monte Carlo fan chart, and optimizer dashboard
-│   │   └── TermsOfService.jsx  # Terms of service page
-│   ├── services/
-│   │   ├── api.js              # REST client wrapper
-│   │   └── firebaseAuth.js     # Firebase authentication helper methods
-│   ├── App.jsx                 # Router configuration and global provider assembly
-│   ├── index.css               # Design tokens, custom colors, and typography styles
-│   └── main.jsx                # Application root entry point
-├── .env.example                # Template for required environment variables
-├── .oxlintrc.json              # Oxlint rules configuration
-├── db.json                     # Mock database for json-server
-├── index.html                  # HTML document template
-├── package.json                # Project dependencies and script declarations
-├── package-lock.json           # Exact dependency lockfile
-└── vite.config.js              # Vite and Tailwind plugin configuration
+│   │   └── firebase.js               ← Firebase client configuration and instance exports
+│   ├── lib/
+│   │   ├── AuthContext.jsx
+│   │   ├── monteCarloSimulator.js    ← Multi-simulation probability engine
+│   │   ├── planOptimizer.js
+│   │   ├── riskProfiler.js
+│   │   ├── sipCalculator.js          ← Compound formula with step-up support
+│   │   └── utils.js
+│   ├── pages/
+│   │   ├── Cookies.jsx
+│   │   ├── FeaturesPage.jsx          ← Detailed feature sections with Lucide indicators
+│   │   ├── InvestorTwin.jsx
+│   │   ├── Login.jsx
+│   │   ├── PrivacyPolicy.jsx
+│   │   ├── Questionnaire.jsx         ← 8-step input form with inline ticks and keyboard listeners
+│   │   ├── Results.jsx               ← Projections, Monte Carlo curves, and AI assessments
+│   │   └── TermsOfService.jsx
+│   ├── App.jsx                       ← Root navigation tree & routes mapping
+│   └── main.jsx
+├── README.md
+└── vite.config.js
 ```
 
-## Prerequisites
+---
 
-- **Node.js**: Version `18.0.0` or higher
-- **Package Manager**: `npm` (version `9.0.0` or higher)
+## 🛠️ Tech Stack
 
-## Installation and Setup
+| Layer | Technology |
+|---|---|
+| **Framework** | React 19 + Vite 8 (Hot Module Replacement) |
+| **Routing** | React Router DOM v7 |
+| **Backend / Auth** | Firebase v12 (Firestore + Web Auth) |
+| **AI Processing** | Google Gemini API via `@google/generative-ai` |
+| **Charts** | Recharts (Responsive SVG area, line, & probability bands) |
+| **Icons** | Lucide React + React Icons (`react-icons/pi`) |
+| **Styling** | Vanilla CSS + TailwindCSS v4 |
+| **Linting** | OxLint |
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/gouthamkulall615-art/codefurry.git
-   cd codefurry
-   ```
+---
 
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+## 🚀 Getting Started
 
-3. **Configure Environment Variables**:
-   Copy the example configuration file and fill in your credentials:
-   ```bash
-   cp .env.example .env
-   ```
+### Prerequisites
+- Node.js ≥ 18
+- npm ≥ 9
 
-4. **Start the local development server**:
-   ```bash
-   npm run dev
-   ```
-   The application will be accessible at `http://localhost:5173`.
+### Install & Run
 
-5. **(Optional) Run the local mock database server**:
-   ```bash
-   npm run server
-   ```
-   The JSON mock server will run at `http://localhost:5000`.
+```bash
+# 1. Clone the repository
+git clone https://github.com/gouthamkulall615-art/codefurry.git
+cd codefurry
 
-## Environment Variables
+# 2. Install dependencies
+npm install
 
-The application requires the following variables configured in `.env`:
+# 3. Configure environment keys
+cp .env.example .env
+# Set VITE_GEMINI_API_KEY and Firebase variables in .env
 
-| Variable | Required | Description |
-| :--- | :---: | :--- |
-| `VITE_FIREBASE_API_KEY` | Yes | Firebase Web API key for authentication |
-| `VITE_FIREBASE_AUTH_DOMAIN` | Yes | Firebase authentication domain |
-| `VITE_FIREBASE_PROJECT_ID` | Yes | Firebase project identifier |
-| `VITE_FIREBASE_STORAGE_BUCKET` | Yes | Firebase Cloud Storage bucket URL |
-| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Yes | Firebase Cloud Messaging sender ID |
-| `VITE_FIREBASE_APP_ID` | Yes | Firebase Web Application ID |
-| `VITE_FIREBASE_MEASUREMENT_ID` | No | Google Analytics measurement ID for Firebase |
-| `GEMINI_API_KEY` | Yes | Google Gemini API key used server-side by `/api/chat` and `/api/narrative` serverless functions |
-| `VITE_API_URL` | No | Base URL for the optional backend API (defaults to `/api`) |
+# 4. Start local development server
+npm run dev
+```
 
-## Available Scripts
+The app will be live at **http://localhost:5173** 🎉
 
-The following scripts are defined in `package.json`:
+### Build for Production
 
-- `npm run dev`: Starts the Vite development server with Hot Module Replacement.
-- `npm run build`: Compiles and bundles production assets into the `dist/` directory.
-- `npm run lint`: Runs the Oxlint static code analysis suite across project files.
-- `npm run preview`: Locally previews the production build from the `dist/` directory.
-- `npm run server`: Launches `json-server` watching `db.json` on port 5000.
+```bash
+# Compile and minify production assets
+npm run build
 
-## Routes Overview
+# Preview build locally
+npm run preview
+```
 
-| Path | Component | Description |
-| :--- | :--- | :--- |
-| `/` | `Landing.jsx` | Marketing homepage with product overview, features, FAQs, and entry CTA |
-| `/questionnaire` | `Questionnaire.jsx` | Multi-step interactive flow capturing goal type, target corpus, timeline, and risk parameters |
-| `/results` | `Results.jsx` | Core dashboard displaying SIP projections, Monte Carlo fan chart, Risk Profile card, narrative assessment, and Fix My Plan optimizer |
-| `/investor-twin` | `InvestorTwin.jsx` | Year-by-year narrative simulation illustrating timeline milestones and portfolio growth |
-| `/features` | `FeaturesPage.jsx` | Dedicated overview of the six core modules with breakdown details |
-| `/login` | `Login.jsx` | User authentication interface with Email/Password and Google OAuth sign-in |
-| `/privacy` | `PrivacyPolicy.jsx` | Application privacy policy and data protection documentation |
-| `/terms` | `TermsOfService.jsx` | Terms of service and disclaimer notices |
-| `/cookies` | `Cookies.jsx` | Cookie usage policy and settings explanation |
-| `/help` | `Landing.jsx` | Help center redirect |
+---
 
-## Known Limitations
+## 🌐 Routes
 
-- **Client-Side Plan Persistence**: Active questionnaire answers and plan settings are persisted primarily in browser `localStorage` (`nivesh_sip_answers`) rather than a remote database. Clearing browser cache resets the plan state.
-- **Serverless API Execution**: The `/api/chat` and `/api/narrative` serverless functions run automatically on Vercel deployments. For local full-stack development with API routes, run `vercel dev` instead of standalone `npm run dev`.
-- **Simulated Market Distributions**: Monte Carlo simulations and return assumptions are statistical approximations based on historical parameters and do not account for real-time asset class movements, expense ratios, or tax liabilities.
+| Path | Page |
+|---|---|
+| `/` | Landing / Homepage |
+| `/features` | Core Feature Deep-Dive |
+| `/questionnaire` | 8-Step Interactive Reality Check |
+| `/results` | Custom Projections, Monte Carlo Curves, & AI Analysis |
+| `/investor-twin` | Behavioral Avatar Simulator |
+| `/login` | User Portal & Authentication Page |
+| `/privacy` | Privacy Policy |
+| `/terms` | Terms of Service |
+| `/cookies` | Cookie Policy |
 
+---
+
+## 🤖 AI Companion: Nivesh Sathi
+
+**Nivesh Sathi** is a floating assistant (bottom-right on all screens) powered by Google Gemini:
+- **Contextual Knowledge**: Evaluates user inputs in real-time by reading local state from `localStorage` to explain projection charts.
+- **Guideline Compliant**: Grounded strictly in SIP mathematics, compounding theory, and behavioral finance. It declines stock tips or specific scheme pitches.
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository.
+2. Create your feature branch: `git checkout -b feature/amazing-feature`.
+3. Commit your changes: `git commit -m 'feat: add amazing feature'`.
+4. Push to the branch: `git push origin feature/amazing-feature`.
+5. Open a Pull Request.
+
+---
+
+## 📜 License
+
+Distributed under the MIT License. See `LICENSE` for details.
+
+---
+
+<div align="center">
+
+*Made with ❤️ for Indian retail investors.*
+
+**ಜೈ ಹಿಂದ್ 🇮🇳**
+
+</div>
