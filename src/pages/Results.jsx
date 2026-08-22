@@ -52,12 +52,22 @@ import MilestoneTimeline from "../components/MilestoneTimeline";
  */
 function SimpleTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
+
+  // Deduplicate by dataKey — Area + Line sharing the same dataKey both appear
+  // in `payload` by default; only show each series once.
+  const seen = new Set();
+  const uniquePayload = payload.filter((p) => {
+    if (!p.dataKey || seen.has(p.dataKey)) return false;
+    seen.add(p.dataKey);
+    return true;
+  });
+
   return (
     <div className="rounded-xl border border-slate-200 bg-paper-100/95 px-3.5 py-2.5 shadow-card backdrop-blur-md dark:border-ink-600 dark:bg-ink-700/95 dark:shadow-card-dark text-xs">
       <p className="mb-1.5 font-semibold text-slate-500 dark:text-paper-100/60">
         Year {label}
       </p>
-      {payload.map((p) => {
+      {uniquePayload.map((p) => {
         const isBest = p.dataKey === "best";
         const color = isBest ? "#2F6F5E" : "#C1503F";
         return (
